@@ -1,0 +1,3750 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Aplikasi SILO - Ruang Kerja Layanan Hukum Pintar</title>
+
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d97706' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/><path d='m9 12 2 2 4-4'/></svg>"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 5px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      .animate-in {
+        animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* Animasi Pulse khusus untuk penanda "Hari Ini" */
+      .pulse-ring {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4);
+        animation: pulsing 2s infinite cubic-bezier(0.66, 0, 0, 1);
+      }
+      @keyframes pulsing {
+        to {
+          box-shadow: 0 0 0 10px rgba(245, 158, 11, 0);
+        }
+      }
+
+      /* Animasi transisi carousel papan pengumuman */
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateX(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      .animate-fade-slide {
+        animation: fadeSlide 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      /* Style khusus untuk Rich Text (HTML) di Pengumuman */
+      .rte-content b,
+      .rte-content strong {
+        font-weight: 800;
+      }
+      .rte-content i,
+      .rte-content em {
+        font-style: italic;
+      }
+      .rte-content u {
+        text-decoration: underline;
+      }
+      .rte-content ul {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .rte-content ol {
+        list-style-type: decimal;
+        padding-left: 1.5rem;
+        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .rte-content p {
+        margin-bottom: 0.5rem;
+      }
+      .rte-content:empty:before {
+        content: attr(placeholder);
+        color: #94a3b8;
+        pointer-events: none;
+        display: block;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 font-sans text-slate-900 min-h-screen flex flex-col selection:bg-amber-100 selection:text-amber-900"
+  >
+    <!-- LAYAR LOGIN (GATEKEEPER) -->
+    <div
+      id="login-screen"
+      class="fixed inset-0 z-[200] bg-slate-900 flex flex-col items-center justify-center p-4 transition-opacity duration-500"
+    >
+      <div
+        class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md animate-in relative overflow-hidden"
+      >
+        <div
+          class="absolute top-0 right-0 w-32 h-32 bg-amber-500 opacity-10 blur-2xl rounded-bl-full"
+        ></div>
+        <div class="text-center mb-8 relative z-10">
+          <div
+            class="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg border border-slate-700"
+          >
+            <i data-lucide="shield-check" class="w-8 h-8 text-amber-500"></i>
+          </div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">
+            SUI IURIS <span class="text-amber-500">LAW OFFICE</span>
+          </h1>
+          <p
+            class="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1"
+          >
+            Otentikasi Internal
+          </p>
+        </div>
+        <form id="form-login" class="space-y-5 relative z-10">
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Alamat Email</label
+            >
+            <input
+              type="email"
+              id="login-email"
+              required
+              class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none transition-all text-sm font-medium"
+              placeholder="email@perusahaan.com"
+            />
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Kata Sandi</label
+            >
+            <div class="relative">
+              <input
+                type="password"
+                id="login-pass"
+                required
+                class="w-full pl-4 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none transition-all text-sm font-medium"
+                placeholder="Masukkan kata sandi..."
+              />
+              <button
+                type="button"
+                onclick="window.togglePasswordVisibility()"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-600 transition-colors focus:outline-none p-1"
+                title="Lihat/Sembunyikan Sandi"
+              >
+                <i data-lucide="eye" id="eye-icon" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div
+            id="login-error"
+            class="hidden p-3 bg-red-50 text-red-600 text-xs font-bold rounded-lg border border-red-100 flex items-center gap-2"
+          >
+            <i data-lucide="alert-circle" class="w-4 h-4"></i> Kredensial tidak
+            valid!
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3.5 bg-amber-500 text-slate-900 font-black rounded-xl hover:bg-amber-400 transition-all shadow-lg active:scale-[0.98] mt-2 flex justify-center items-center gap-2"
+          >
+            Masuk Portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- NAVIGASI -->
+    <nav
+      id="navbar"
+      class="fixed w-full z-40 transition-all duration-300 bg-slate-900 py-3 shadow-lg border-b border-slate-800"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center">
+          <!-- Logo -->
+          <div class="flex items-center space-x-3">
+            <div
+              class="bg-slate-800 p-1.5 rounded-lg border border-slate-700 shadow-inner"
+            >
+              <i data-lucide="shield-check" class="w-6 h-6 text-amber-500"></i>
+            </div>
+            <span
+              id="nav-brand"
+              class="text-lg font-bold tracking-tight text-white leading-tight"
+            >
+              SUI IURIS <span class="text-amber-500">LAW OFFICE</span>
+            </span>
+          </div>
+
+          <!-- Menu Desktop -->
+          <div class="hidden md:flex items-center space-x-6">
+            <span
+              id="current-date"
+              class="text-sm font-medium tracking-wide uppercase flex items-center"
+            ></span>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <div
+              class="flex items-center space-x-3 bg-slate-800/50 py-1.5 pl-3 pr-1.5 rounded-full border border-slate-700 shadow-sm"
+            >
+              <div
+                class="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-white font-bold text-[10px] shadow-sm"
+              >
+                TS
+              </div>
+              <span
+                id="nav-user-label"
+                class="text-xs font-bold text-white tracking-wide pr-2"
+                >Tim Silo</span
+              >
+              <button
+                onclick="window.handleLogout()"
+                class="p-1.5 bg-slate-700 hover:bg-red-500 rounded-full text-white transition-colors"
+                title="Keluar Portal"
+              >
+                <i data-lucide="power" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Menu Seluler -->
+          <div class="md:hidden">
+            <button
+              id="mobile-menu-btn"
+              class="text-white p-2 focus:outline-none rounded-lg hover:bg-slate-800 transition-colors"
+            >
+              <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dropdown Menu Seluler -->
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden bg-slate-900 border-t border-slate-800 p-4 absolute w-full shadow-2xl"
+      >
+        <div class="flex flex-col space-y-4 text-white">
+          <span
+            id="mobile-date"
+            class="text-sm font-medium uppercase tracking-widest flex items-center"
+          ></span>
+          <div
+            class="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700"
+          >
+            <div class="flex items-center space-x-3">
+              <div
+                class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-white font-bold text-xs"
+              >
+                TS
+              </div>
+              <span class="font-bold tracking-wide">Tim Silo</span>
+            </div>
+            <button
+              onclick="window.handleLogout()"
+              class="p-2 bg-slate-700 hover:bg-red-500 rounded-lg text-white transition-colors"
+              title="Keluar Portal"
+            >
+              <i data-lucide="power" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ISI UTAMA (MAIN CONTENT) -->
+    <main
+      class="pt-28 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-grow"
+    >
+      <!-- Header -->
+      <div class="mb-8">
+        <h1
+          class="text-2xl md:text-3xl font-black text-slate-900 tracking-tight"
+        >
+          PORTAL INTEGRASI SILO
+        </h1>
+        <div class="flex items-center mt-2">
+          <div class="h-1 w-12 bg-amber-500 mr-3 rounded-full"></div>
+          <p
+            class="text-amber-600 font-bold tracking-[0.2em] text-xs md:text-sm uppercase"
+          >
+            Ruang Kerja Layanan Hukum Pintar
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-8">
+        <!-- Spanduk Pengumuman Silo (Papan Pengumuman Interaktif) -->
+        <div
+          class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 md:p-7 text-white relative overflow-hidden shadow-xl border border-slate-700 flex flex-col min-h-[220px]"
+          onmouseenter="window.stopBroadcastRotation()"
+          onmouseleave="window.startBroadcastRotation()"
+        >
+          <!-- Background Effects -->
+          <div
+            class="absolute top-0 right-0 -mr-10 -mt-10 w-48 h-48 rounded-full bg-amber-500 opacity-20 blur-3xl pointer-events-none"
+          ></div>
+          <div
+            class="absolute bottom-0 left-1/4 w-32 h-32 rounded-full bg-blue-500 opacity-10 blur-2xl pointer-events-none"
+          ></div>
+
+          <!-- Header Papan Pengumuman -->
+          <div
+            class="flex justify-between items-center mb-4 relative z-10 shrink-0 border-b border-slate-700/50 pb-3"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="p-1.5 bg-amber-500/20 rounded-lg border border-amber-500/30"
+              >
+                <i data-lucide="radio" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <h3
+                class="text-xs font-black text-amber-400 tracking-widest uppercase"
+              >
+                Pengumuman Internal
+              </h3>
+            </div>
+            <button
+              onclick="window.openModalBroadcast()"
+              class="text-[10px] font-bold text-amber-400 hover:text-slate-900 hover:bg-amber-400 border border-amber-400/50 px-2 py-1 rounded transition flex items-center gap-1 shadow-sm"
+            >
+              <i data-lucide="plus" class="w-3 h-3"></i> Buat
+            </button>
+          </div>
+
+          <!-- Container Konten Dinamis (1 Banner pada 1 Waktu) -->
+          <div
+            id="broadcast-content"
+            class="relative z-10 flex-1 flex flex-col justify-center min-h-[120px]"
+          >
+            <!-- Diisi otomatis dari JavaScript -->
+          </div>
+
+          <!-- Indikator Navigasi (Dots) -->
+          <div
+            id="broadcast-controls"
+            class="relative z-10 flex justify-center items-center gap-2 mt-4 h-2"
+          >
+            <!-- Diisi otomatis dari JavaScript -->
+          </div>
+        </div>
+
+        <!-- Kumpulan Aplikasi -->
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 relative overflow-hidden"
+        >
+          <div
+            class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100"
+          >
+            <h2
+              class="text-lg font-bold text-slate-800 flex items-center gap-2"
+            >
+              <div class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+              </div>
+              Aplikasi Ekosistem
+            </h2>
+          </div>
+
+          <div
+            id="apps-container"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          >
+            <!-- Kondisi Loading -->
+            <div
+              class="animate-pulse flex space-x-4 p-5 border border-slate-100 rounded-2xl bg-slate-50"
+            >
+              <div class="rounded-xl bg-slate-200 h-12 w-12"></div>
+              <div class="flex-1 space-y-3 py-1">
+                <div class="h-4 bg-slate-200 rounded w-3/4"></div>
+                <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WIDGET PERANGKAT INTERNAL (Kontak & Kalender) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Widget Direktori Kontak -->
+          <div
+            class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-[380px]"
+          >
+            <div
+              class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100"
+            >
+              <h2
+                class="text-base font-bold text-slate-800 flex items-center gap-2"
+              >
+                <div class="p-1.5 bg-rose-50 text-rose-600 rounded-lg">
+                  <i data-lucide="contact-2" class="w-4 h-4"></i>
+                </div>
+                Direktori Kontak Cepat
+              </h2>
+              <button
+                onclick="window.openModalKontak()"
+                class="text-[10px] font-bold text-rose-600 hover:text-white hover:bg-rose-500 border border-rose-200 px-2 py-1 rounded transition flex items-center gap-1 shadow-sm"
+              >
+                <i data-lucide="plus" class="w-3 h-3"></i> Tambah
+              </button>
+            </div>
+
+            <!-- Kolom Pencarian Cepat -->
+            <div class="mb-3">
+              <div class="relative">
+                <i
+                  data-lucide="search"
+                  class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="text"
+                  id="search-kontak"
+                  class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs outline-none focus:border-rose-400 focus:bg-white transition"
+                  placeholder="Cari nama atau instansi..."
+                />
+              </div>
+            </div>
+
+            <div
+              id="kontak-container"
+              class="overflow-y-auto custom-scrollbar pr-2 flex-1 relative"
+            >
+              <!-- Diisi otomatis dari JavaScript -->
+            </div>
+          </div>
+
+          <!-- Widget Kalender Kegiatan Internal -->
+          <div
+            class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-[380px]"
+          >
+            <div
+              class="flex justify-between items-center mb-5 pb-3 border-b border-slate-100"
+            >
+              <h2
+                class="text-base font-bold text-slate-800 flex items-center gap-2"
+              >
+                <div class="p-1.5 bg-indigo-50 text-indigo-600 rounded-lg">
+                  <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                </div>
+                Kalender Kegiatan Internal
+              </h2>
+              <button
+                onclick="window.openModalKalender()"
+                class="text-[10px] font-bold text-indigo-600 hover:text-white hover:bg-indigo-500 border border-indigo-200 px-2 py-1 rounded transition flex items-center gap-1 shadow-sm"
+              >
+                <i data-lucide="plus" class="w-3 h-3"></i> Tambah
+              </button>
+            </div>
+
+            <div
+              id="kalender-container"
+              class="overflow-y-auto custom-scrollbar pr-2 flex-1 relative"
+            >
+              <!-- Diisi otomatis dari JavaScript -->
+            </div>
+
+            <!-- Footer Info Auto-Hapus -->
+            <div
+              class="mt-3 pt-3 border-t border-slate-100 text-center shrink-0"
+            >
+              <span
+                class="text-[9px] font-bold text-slate-400 flex items-center justify-center gap-1.5 tracking-wider uppercase"
+              >
+                <i
+                  data-lucide="shield-check"
+                  class="w-3.5 h-3.5 text-indigo-500"
+                ></i>
+                Jadwal Lewat Otomatis Dihapus
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- WIDGET PENUGASAN TIM (PARTNER/MANAGING PARTNER) -->
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col h-[550px]"
+        >
+          <div
+            class="flex justify-between items-center mb-5 pb-3 border-b border-slate-100 shrink-0"
+          >
+            <h2
+              class="text-base font-bold text-slate-800 flex items-center gap-2"
+            >
+              <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
+                <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+              </div>
+              Penugasan Tim (Partner / Managing Partner)
+            </h2>
+            <button
+              onclick="window.openModalPenugasan()"
+              class="text-[10px] font-bold text-emerald-600 hover:text-white hover:bg-emerald-500 border border-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shadow-sm"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Beri Tugas Baru
+            </button>
+          </div>
+
+          <!-- PERBAIKAN: Ditambahkan pr-2, content-start, dan widget dikunci h-[550px] agar bisa di-scroll -->
+          <div
+            id="penugasan-container"
+            class="overflow-y-auto custom-scrollbar flex-1 relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 content-start pr-2 pb-4"
+          >
+            <!-- Diisi otomatis dari JavaScript -->
+          </div>
+        </div>
+
+        <!-- AGENDA TIMELINE (JADWAL LAPANGAN) -->
+        <div
+          class="bg-white rounded-2xl shadow-xl shadow-slate-200/40 border border-slate-200 p-0 h-[600px] flex flex-col overflow-hidden relative"
+        >
+          <!-- Header Agenda -->
+          <div class="p-6 pb-5 bg-slate-900 text-white relative">
+            <div
+              class="absolute top-0 right-0 w-32 h-32 bg-amber-500 opacity-10 blur-2xl rounded-bl-full"
+            ></div>
+            <div class="flex items-center justify-between relative z-10 mb-4">
+              <div>
+                <h2
+                  class="text-lg font-black tracking-tight flex items-center gap-2"
+                >
+                  <i
+                    data-lucide="calendar-clock"
+                    class="w-5 h-5 text-amber-400"
+                  ></i>
+                  Agenda Lapangan
+                </h2>
+                <p
+                  class="text-[10px] text-slate-400 uppercase tracking-widest mt-1"
+                >
+                  Sistem Sinkronisasi Langsung
+                </p>
+              </div>
+              <button
+                id="btn-add-agenda"
+                class="flex items-center justify-center w-10 h-10 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-xl transition-all shadow-lg active:scale-95"
+                title="Tambah Agenda Baru"
+              >
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Statistik Cepat -->
+            <div
+              id="agenda-stats"
+              class="relative z-10 flex gap-4 text-xs font-medium text-slate-300"
+            >
+              <span class="flex items-center gap-1.5"
+                ><div class="w-2 h-2 rounded-full bg-red-400"></div>
+                Sidang</span
+              >
+              <span class="flex items-center gap-1.5"
+                ><div class="w-2 h-2 rounded-full bg-blue-400"></div>
+                Rapat</span
+              >
+              <span class="flex items-center gap-1.5"
+                ><div class="w-2 h-2 rounded-full bg-orange-400"></div>
+                Batas Waktu</span
+              >
+            </div>
+          </div>
+
+          <div class="flex-1 relative bg-slate-50">
+            <!-- Kondisi Loading Agenda -->
+            <div
+              id="agenda-loading"
+              class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm z-20"
+            >
+              <div
+                class="w-10 h-10 border-4 border-slate-200 border-t-amber-500 rounded-full animate-spin mb-3"
+              ></div>
+              <span
+                class="text-xs font-bold text-slate-500 uppercase tracking-widest animate-pulse"
+                >Sinkronisasi Data...</span
+              >
+            </div>
+
+            <!-- Kondisi Kosong Agenda -->
+            <div
+              id="agenda-empty"
+              class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10"
+            >
+              <div
+                class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-3"
+              >
+                <i
+                  data-lucide="calendar-check-2"
+                  class="w-8 h-8 text-slate-300"
+                ></i>
+              </div>
+              <span class="text-sm font-bold text-slate-600 mb-1"
+                >Jadwal Kosong</span
+              >
+              <span class="text-xs text-slate-400 max-w-[200px] leading-relaxed"
+                >Belum ada agenda hukum yang terdaftar untuk hari ini dan
+                seterusnya.</span
+              >
+              <button
+                id="btn-add-empty"
+                class="mt-4 px-4 py-2 bg-white border border-slate-200 rounded-lg text-amber-600 text-xs font-bold hover:bg-slate-50 transition-colors shadow-sm"
+              >
+                + Buat Jadwal Baru
+              </button>
+            </div>
+
+            <!-- Daftar Timeline Agenda -->
+            <div
+              id="agenda-list"
+              class="hidden absolute inset-0 overflow-y-auto custom-scrollbar p-6"
+            >
+              <!-- Agenda items akan dimasukkan oleh JS sebagai timeline vertikal -->
+            </div>
+          </div>
+
+          <!-- Footer Kunci -->
+          <div
+            id="agenda-footer"
+            class="p-3 bg-white border-t border-slate-100 text-center hidden z-10"
+          >
+            <span
+              class="text-[10px] font-bold text-slate-400 flex items-center justify-center gap-1.5 tracking-wider uppercase"
+            >
+              <i
+                data-lucide="shield-check"
+                class="w-3.5 h-3.5 text-emerald-500"
+              ></i>
+              Sistem Otomatis Menyaring Jadwal Lama
+            </span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-auto">
+      <div
+        class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between text-slate-500 text-xs font-medium"
+      >
+        <div class="mb-2 md:mb-0">
+          &copy; 2024 Silo Lawyer Group. Hak cipta dilindungi.
+        </div>
+        <div class="flex items-center gap-1">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i> Smart
+          Legal Infrastructure
+        </div>
+      </div>
+    </footer>
+
+    <!-- MODAL TAMBAH AGENDA -->
+    <div
+      id="modal-add"
+      class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-md flex flex-col max-h-[95vh] md:max-h-[90vh] animate-in"
+      >
+        <div
+          class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0"
+        >
+          <h3
+            id="modal-title-text"
+            class="text-lg font-black text-slate-800 flex items-center gap-2"
+          >
+            <div class="p-1.5 bg-amber-100 text-amber-600 rounded-lg">
+              <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+            </div>
+            Entri Agenda Baru
+          </h3>
+          <button
+            id="btn-close-modal"
+            class="p-1.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <form
+          id="form-agenda"
+          class="p-6 space-y-5 overflow-y-auto custom-scrollbar"
+        >
+          <input type="hidden" id="input-id" value="" />
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Judul Kegiatan</label
+            >
+            <input
+              type="text"
+              id="input-title"
+              required
+              class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none transition-all text-sm font-medium placeholder-slate-300"
+              placeholder="Contoh: Sidang Pembuktian Perdata..."
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Tanggal</label
+              >
+              <input
+                type="date"
+                id="input-date"
+                required
+                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm font-medium"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Waktu</label
+              >
+              <input
+                type="time"
+                id="input-time"
+                required
+                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm font-medium"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="col-span-2 sm:col-span-1">
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Kategori</label
+              >
+              <select
+                id="input-type"
+                class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm font-medium cursor-pointer"
+              >
+                <option value="Sidang">Sidang Pengadilan</option>
+                <option value="Meeting">Rapat Klien/Tim</option>
+                <option value="Deadline">Batas Waktu Berkas</option>
+                <option value="Lainnya">Kegiatan Lainnya</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Lokasi</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="map-pin"
+                  class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="text"
+                  id="input-location"
+                  required
+                  class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm font-medium placeholder-slate-300"
+                  placeholder="Nama institusi/kota..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="col-span-2 p-3.5 bg-red-50 border border-red-100 rounded-xl flex items-center gap-3"
+          >
+            <input
+              type="checkbox"
+              id="input-important"
+              class="w-5 h-5 text-red-600 border-red-300 rounded focus:ring-red-500 cursor-pointer"
+            />
+            <div>
+              <label
+                for="input-important"
+                class="text-xs font-bold text-red-800 cursor-pointer block"
+                >Tandai Prioritas / Penting</label
+              >
+              <p class="text-[10px] text-red-600 mt-0.5 leading-tight">
+                Agenda akan diberi label khusus agar menjadi perhatian tim.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex gap-3">
+            <button
+              type="button"
+              id="btn-cancel-modal"
+              class="w-1/3 py-3.5 border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors text-sm"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="btn-submit"
+              class="w-2/3 py-3.5 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed text-sm shadow-xl shadow-slate-900/20 transition-all active:scale-[0.98]"
+            >
+              <i data-lucide="save" class="w-4 h-4"></i> Simpan Agenda
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH KONTAK -->
+    <div
+      id="modal-add-kontak"
+      class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-md flex flex-col max-h-[95vh] md:max-h-[90vh] animate-in"
+      >
+        <div
+          class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0"
+        >
+          <h3
+            id="modal-title-kontak"
+            class="text-lg font-black text-slate-800 flex items-center gap-2"
+          >
+            <div class="p-1.5 bg-rose-100 text-rose-600 rounded-lg">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </div>
+            Entri Kontak Baru
+          </h3>
+          <button
+            onclick="window.closeModalKontak()"
+            class="p-1.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          id="form-kontak"
+          class="p-6 space-y-4 overflow-y-auto custom-scrollbar"
+        >
+          <input type="hidden" id="kontak-id" value="" />
+          <div class="grid grid-cols-3 gap-4">
+            <div class="col-span-2">
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Nama Kontak</label
+              >
+              <input
+                type="text"
+                id="kontak-nama"
+                required
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm"
+                placeholder="Nama lengkap..."
+              />
+            </div>
+            <div class="col-span-1">
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Inisial</label
+              >
+              <input
+                type="text"
+                id="kontak-inisial"
+                required
+                maxlength="2"
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm uppercase text-center font-bold"
+                placeholder="AB"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Jabatan / Instansi</label
+            >
+            <input
+              type="text"
+              id="kontak-jabatan"
+              required
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm"
+              placeholder="Panitera / Saksi Ahli..."
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >No. Telp (Kantor/Rumah)</label
+              >
+              <input
+                type="text"
+                id="kontak-telp"
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm"
+                placeholder="021..."
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >No. HP / WA (Awalan 0 atau 62)</label
+              >
+              <input
+                type="text"
+                id="kontak-wa"
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm"
+                placeholder="0812..."
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Warna Tema Ikon</label
+            >
+            <select
+              id="kontak-warna"
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none text-sm cursor-pointer font-medium"
+            >
+              <option value="emerald">Hijau (Emerald)</option>
+              <option value="blue">Biru (Blue)</option>
+              <option value="amber">Kuning (Amber)</option>
+              <option value="rose">Merah Muda (Rose)</option>
+              <option value="indigo">Ungu (Indigo)</option>
+              <option value="slate">Abu-abu (Slate)</option>
+            </select>
+          </div>
+          <div class="pt-2 flex gap-3">
+            <button
+              type="submit"
+              id="btn-submit-kontak"
+              class="w-full py-3.5 bg-rose-600 text-white font-bold rounded-xl hover:bg-rose-700 flex items-center justify-center gap-2 text-sm shadow-md transition-all active:scale-[0.98]"
+            >
+              Simpan Kontak
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH KALENDER -->
+    <div
+      id="modal-add-kalender"
+      class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-md flex flex-col max-h-[95vh] md:max-h-[90vh] animate-in"
+      >
+        <div
+          class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0"
+        >
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <div class="p-1.5 bg-indigo-100 text-indigo-600 rounded-lg">
+              <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+            </div>
+            Entri Kegiatan Internal
+          </h3>
+          <button
+            onclick="window.closeModalKalender()"
+            class="p-1.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          id="form-kalender"
+          class="p-6 space-y-4 overflow-y-auto custom-scrollbar"
+        >
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Judul Kegiatan</label
+            >
+            <input
+              type="text"
+              id="kalender-judul"
+              required
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none text-sm"
+              placeholder="Contoh: Buka Puasa Bersama..."
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Tanggal</label
+              >
+              <input
+                type="date"
+                id="kalender-tanggal"
+                required
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none text-sm"
+              />
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Waktu</label
+              >
+              <input
+                type="time"
+                id="kalender-waktu"
+                required
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none text-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Lokasi / Media</label
+            >
+            <input
+              type="text"
+              id="kalender-lokasi"
+              required
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none text-sm"
+              placeholder="Ruang Rapat A / Zoom..."
+            />
+          </div>
+          <div class="pt-2 flex gap-3">
+            <button
+              type="submit"
+              id="btn-submit-kalender"
+              class="w-full py-3.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 flex items-center justify-center gap-2 text-sm shadow-md transition-all active:scale-[0.98]"
+            >
+              Simpan Kegiatan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH PENGUMUMAN (BROADCAST) -->
+    <div
+      id="modal-add-broadcast"
+      class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh] md:max-h-[90vh] animate-in"
+      >
+        <div
+          class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0"
+        >
+          <h3
+            id="modal-title-bc"
+            class="text-lg font-black text-slate-800 flex items-center gap-2"
+          >
+            <div class="p-1.5 bg-amber-100 text-amber-600 rounded-lg">
+              <i data-lucide="megaphone" class="w-5 h-5"></i>
+            </div>
+            Buat Pengumuman Baru
+          </h3>
+          <button
+            type="button"
+            onclick="window.closeModalBroadcast()"
+            class="p-1.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          id="form-broadcast"
+          class="p-6 space-y-4 overflow-y-auto custom-scrollbar"
+        >
+          <input type="hidden" id="bc-id" value="" />
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Judul Pengumuman</label
+            >
+            <input
+              type="text"
+              id="bc-judul"
+              required
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm font-bold"
+              placeholder="Contoh: Pembaruan SOP..."
+            />
+          </div>
+          <div>
+            <label
+              class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Isi Pesan</label
+            >
+            <!-- Rich Text Editor Toolbar -->
+            <div
+              class="flex flex-wrap gap-1 bg-slate-50 p-2 rounded-t-xl border border-slate-200 border-b-0 items-center"
+            >
+              <button
+                type="button"
+                onclick="document.execCommand('bold', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200 font-bold"
+                title="Tebal"
+              >
+                B
+              </button>
+              <button
+                type="button"
+                onclick="document.execCommand('italic', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200 italic"
+                title="Miring"
+              >
+                I
+              </button>
+              <button
+                type="button"
+                onclick="document.execCommand('underline', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200 underline"
+                title="Garis Bawah"
+              >
+                U
+              </button>
+              <div class="w-px h-5 bg-slate-300 mx-1"></div>
+              <button
+                type="button"
+                onclick="document.execCommand('justifyLeft', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200"
+                title="Rata Kiri"
+              >
+                <i data-lucide="align-left" class="w-4 h-4"></i>
+              </button>
+              <button
+                type="button"
+                onclick="document.execCommand('justifyCenter', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200"
+                title="Rata Tengah"
+              >
+                <i data-lucide="align-center" class="w-4 h-4"></i>
+              </button>
+              <button
+                type="button"
+                onclick="document.execCommand('justifyRight', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200"
+                title="Rata Kanan"
+              >
+                <i data-lucide="align-right" class="w-4 h-4"></i>
+              </button>
+              <div class="w-px h-5 bg-slate-300 mx-1"></div>
+              <button
+                type="button"
+                onclick="document.execCommand('insertUnorderedList', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200 font-bold"
+                title="Daftar Poin"
+              >
+                •
+              </button>
+              <button
+                type="button"
+                onclick="document.execCommand('insertOrderedList', false, null)"
+                class="p-1.5 text-slate-600 hover:bg-white hover:text-amber-600 rounded shadow-sm border border-transparent hover:border-slate-200 font-bold"
+                title="Daftar Angka"
+              >
+                1.
+              </button>
+              <div class="w-px h-5 bg-slate-300 mx-1"></div>
+              <div
+                class="flex items-center gap-1 px-2 py-1 bg-white border border-slate-200 rounded shadow-sm cursor-pointer"
+                title="Warna Teks"
+              >
+                <span class="text-[10px] font-bold text-slate-500">Warna</span>
+                <input
+                  type="color"
+                  onchange="document.execCommand('foreColor', false, this.value)"
+                  class="w-4 h-4 p-0 border-0 rounded cursor-pointer bg-transparent"
+                />
+              </div>
+            </div>
+            <!-- Editable Div -->
+            <div
+              id="bc-isi"
+              contenteditable="true"
+              class="rte-content w-full px-4 py-3 bg-white border border-slate-200 rounded-b-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm min-h-[150px] max-h-[250px] overflow-y-auto"
+              placeholder="Tuliskan detail pengumuman di sini..."
+            ></div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Kategori / Label</label
+              >
+              <select
+                id="bc-kategori"
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm cursor-pointer font-medium"
+              >
+                <option value="Info">Info Umum</option>
+                <option value="SOP">Update SOP</option>
+                <option value="Penting">Penting / Darurat</option>
+                <option value="Partner">MANAGING PARTNER</option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Tautan Dokumen (Opsional)</label
+              >
+              <input
+                type="url"
+                id="bc-link"
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none text-sm"
+                placeholder="https://drive.google.com/..."
+              />
+            </div>
+          </div>
+          <div class="pt-2 flex gap-3">
+            <button
+              type="submit"
+              id="btn-submit-broadcast"
+              class="w-full py-3.5 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 flex items-center justify-center gap-2 text-sm shadow-md transition-all active:scale-[0.98]"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i> Siarkan Pengumuman
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH PENUGASAN TIM -->
+    <div
+      id="modal-add-penugasan"
+      class="hidden fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-slate-900/70 backdrop-blur-sm"
+    >
+      <div
+        class="bg-white rounded-t-3xl md:rounded-3xl shadow-2xl w-full max-w-lg flex flex-col max-h-[95vh] md:max-h-[90vh] animate-in"
+      >
+        <div
+          class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0"
+        >
+          <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+            <div class="p-1.5 bg-emerald-100 text-emerald-600 rounded-lg">
+              <i data-lucide="clipboard-pen" class="w-5 h-5"></i>
+            </div>
+            Delegasi Tugas Baru
+          </h3>
+          <button
+            onclick="window.closeModalPenugasan()"
+            class="p-1.5 rounded-full hover:bg-slate-200 text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form
+          id="form-penugasan"
+          class="p-6 space-y-4 overflow-y-auto custom-scrollbar"
+        >
+          <input type="hidden" id="tugas-id" value="" />
+          <div>
+            <label
+              class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Judul Tugas / Perkara</label
+            >
+            <input
+              type="text"
+              id="tugas-judul"
+              required
+              class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm font-bold"
+              placeholder="Contoh: Riset Yurisprudensi Kasus A..."
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="col-span-2">
+              <label
+                class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Kategori Departemen (Bisa pilih lebih dari satu)</label
+              >
+              <div id="tugas-kategori-container" class="flex flex-wrap gap-2">
+                <label class="cursor-pointer relative">
+                  <input
+                    type="checkbox"
+                    value="Riset"
+                    class="peer hidden k-cb"
+                  />
+                  <div
+                    class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 peer-checked:bg-blue-100 peer-checked:text-blue-800 peer-checked:border-blue-500 transition-colors shadow-sm"
+                  >
+                    Riset Hukum
+                  </div>
+                </label>
+                <label class="cursor-pointer relative">
+                  <input
+                    type="checkbox"
+                    value="Litigasi"
+                    class="peer hidden k-cb"
+                  />
+                  <div
+                    class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700 hover:border-red-300 peer-checked:bg-red-100 peer-checked:text-red-800 peer-checked:border-red-500 transition-colors shadow-sm"
+                  >
+                    Litigasi
+                  </div>
+                </label>
+                <label class="cursor-pointer relative">
+                  <input
+                    type="checkbox"
+                    value="Korporate"
+                    class="peer hidden k-cb"
+                  />
+                  <div
+                    class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-300 peer-checked:bg-amber-100 peer-checked:text-amber-800 peer-checked:border-amber-500 transition-colors shadow-sm"
+                  >
+                    Korporate
+                  </div>
+                </label>
+                <label class="cursor-pointer relative">
+                  <input
+                    type="checkbox"
+                    value="Rumah Tangga"
+                    class="peer hidden k-cb"
+                  />
+                  <div
+                    class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-300 peer-checked:bg-teal-100 peer-checked:text-teal-800 peer-checked:border-teal-500 transition-colors shadow-sm"
+                  >
+                    Rumah Tangga
+                  </div>
+                </label>
+                <label class="cursor-pointer relative">
+                  <input
+                    type="checkbox"
+                    value="Markom"
+                    class="peer hidden k-cb"
+                  />
+                  <div
+                    class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-fuchsia-50 hover:text-fuchsia-700 hover:border-fuchsia-300 peer-checked:bg-fuchsia-100 peer-checked:text-fuchsia-800 peer-checked:border-fuchsia-500 transition-colors shadow-sm"
+                  >
+                    Markom
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="col-span-2">
+              <label
+                class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Tenggat Waktu (Deadline)</label
+              >
+              <input
+                type="datetime-local"
+                id="tugas-deadline"
+                required
+                class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm font-medium"
+              />
+            </div>
+          </div>
+
+          <div
+            class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-4 mt-2"
+          >
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+              <span
+                class="text-sm font-bold text-slate-700 uppercase tracking-wider"
+                >Daftar Penanggung Jawab (PIC)</span
+              >
+            </div>
+
+            <div class="col-span-2 relative" id="dropdown-kontak-wrapper">
+              <label
+                class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                >Cari & Tambah dari Direktori Kontak (Opsional)</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="search"
+                  class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="text"
+                  id="tugas-search-kontak"
+                  autocomplete="off"
+                  class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm font-medium text-slate-600"
+                  placeholder="Ketik nama untuk mencari kontak..."
+                />
+              </div>
+              <div
+                id="tugas-dropdown-list"
+                class="hidden absolute z-[110] w-full mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-40 overflow-y-auto custom-scrollbar"
+              >
+                <!-- Diisi otomatis dari JavaScript -->
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <div>
+                <label
+                  class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                  >Nama PIC Manual</label
+                >
+                <input
+                  type="text"
+                  id="tugas-pic"
+                  class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm"
+                  placeholder="Ketik Nama..."
+                />
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+                  >No. WA Manual</label
+                >
+                <div class="flex gap-2">
+                  <input
+                    type="text"
+                    id="tugas-wa"
+                    class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm"
+                    placeholder="0812..."
+                  />
+                  <button
+                    type="button"
+                    onclick="window.addPicTugasManual()"
+                    class="shrink-0 bg-slate-800 hover:bg-slate-700 text-white px-3 py-2 rounded-lg text-xs font-bold transition shadow-sm"
+                  >
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wadah Daftar Penerima Tugas (Chips) -->
+            <div
+              id="tugas-pic-list"
+              class="flex flex-wrap gap-2 mt-2 pt-3 border-t border-slate-200 empty:hidden"
+            ></div>
+
+            <p class="text-xs text-slate-500 italic">
+              *Semua PIC di daftar ini akan tergabung dalam 1 tiket yang sama &
+              dikirimi WA otomatis masing-masing.
+            </p>
+          </div>
+          <div>
+            <label
+              class="block text-xs font-bold text-slate-500 uppercase tracking-widest mb-1.5"
+              >Deskripsi / Arahan Partner</label
+            >
+            <textarea
+              id="tugas-desc"
+              required
+              class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none text-sm min-h-[100px] resize-none"
+              placeholder="Jelaskan detail instruksi penugasan di sini..."
+            ></textarea>
+          </div>
+          <div class="pt-2 flex gap-3">
+            <button
+              type="submit"
+              id="btn-submit-penugasan"
+              class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 flex items-center justify-center gap-2 text-sm shadow-md transition-all active:scale-[0.98]"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i> Simpan & Tugaskan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+      import {
+        getAuth,
+        signInWithCustomToken,
+        signInAnonymously,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        onSnapshot,
+        doc,
+        deleteDoc,
+        updateDoc,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+      // ==========================================================
+      // DATA APLIKASI EKOSISTEM
+      // ==========================================================
+
+      const apps = [
+        {
+          name: "SIMER",
+          url: "https://simerportal.app",
+          description:
+            "Sistem laporan transparansi penanganan perkara dan keuangan klien secara real-time.",
+          icon: "briefcase",
+          color: "bg-gradient-to-tr from-blue-600 to-indigo-600",
+          tag: "Inti",
+        },
+        {
+          name: "SIKOTIM",
+          url: "https://sikotim-portal.site",
+          description:
+            "Sistem Informasi Koordinasi Tim Advokat untuk kebutuhan litigasi & lapangan.",
+          icon: "users",
+          color: "bg-gradient-to-tr from-indigo-500 to-purple-600",
+          tag: "Internal",
+        },
+        {
+          name: "Tarif Silo",
+          url: "https://tarif-silo.site",
+          description:
+            "Generator RAB Digital & Kalkulasi Biaya Layanan Hukum Otomatis.",
+          icon: "calculator",
+          color: "bg-gradient-to-tr from-emerald-500 to-teal-600",
+          tag: "Keuangan",
+        },
+        {
+          name: "Konsultasi AI",
+          url: "https://konsultasi-silo.site",
+          description:
+            "Asisten AI Pintar untuk Analisis Dokumen Hukum dan Konsultasi Awal.",
+          icon: "bot",
+          color: "bg-gradient-to-tr from-violet-500 to-fuchsia-600",
+          tag: "AI Assist",
+        },
+        {
+          name: "Perpustakaan SILO",
+          url: "https://dyx6vl.csb.app/",
+          description:
+            "Pusat referensi, arsip, & pencarian yurisprudensi berbasis AI.",
+          icon: "book-open",
+          color: "bg-gradient-to-tr from-rose-500 to-red-600",
+          tag: "Referensi",
+        },
+        {
+          name: "Website Resmi",
+          url: "https://www.silo-lawfirm.com",
+          description:
+            "Situs profil publik & informasi resmi Sui Iuris Law Office.",
+          icon: "globe",
+          color: "bg-gradient-to-tr from-slate-700 to-slate-900",
+          tag: "Publik",
+        },
+        {
+          name: "Portal Corporate Tim",
+          url: "https://xv79kw.csb.app/",
+          description:
+            "Platform manajemen dan kolaborasi terpadu untuk tim corporate firma.",
+          icon: "building-2",
+          color: "bg-gradient-to-tr from-cyan-600 to-teal-700",
+          tag: "Corporate",
+        },
+        {
+          name: "Form Konsultasi Klien",
+          url: "https://rtyd5d.csb.app/",
+          description:
+            "Portal pendaftaran dan penjadwalan sesi konsultasi hukum bagi klien baru.",
+          icon: "clipboard-list",
+          color: "bg-gradient-to-tr from-amber-500 to-orange-600",
+          tag: "Layanan",
+        },
+        {
+          name: "Notulensi Rapat AI",
+          url: "https://n97y9l.csb.app/",
+          description:
+            "Sistem cerdas pencatat, perekam, dan pengelola notulensi rapat otomatis.",
+          icon: "file-pen-line",
+          color: "bg-gradient-to-tr from-indigo-600 to-blue-700",
+          tag: "Produktivitas",
+        },
+        {
+          name: "Silo Branding",
+          url: "https://ckqyyf.csb.app/",
+          description:
+            "Platform pintar manajemen Public Relations, SEO, dan Social Media berbasis AI.",
+          icon: "megaphone",
+          color: "bg-gradient-to-tr from-pink-500 to-rose-600",
+          tag: "Marketing",
+        },
+        {
+          name: "Sistem Arsiparis",
+          url: "https://pzhj8d.csb.app/",
+          description:
+            "Sistem manajemen terpadu untuk pencatatan dan pengarsipan dokumen keluar masuk kantor.",
+          icon: "archive",
+          color: "bg-gradient-to-tr from-stone-600 to-neutral-800",
+          tag: "Administrasi",
+        },
+        {
+          name: "Pusat Panduan & SOP",
+          url: "https://jvcml2.csb.app/",
+          description:
+            "Buku manual teknis dan instruksi tata cara penggunaan seluruh aplikasi di ekosistem Sui Iuris.",
+          icon: "book-open",
+          color: "bg-gradient-to-tr from-yellow-500 to-amber-600",
+          tag: "Edukasi",
+        },
+      ];
+
+      // ==========================================================
+
+      // --- Elemen DOM ---
+      const appsContainer = document.getElementById("apps-container");
+      const agendaListEl = document.getElementById("agenda-list");
+      const agendaLoadingEl = document.getElementById("agenda-loading");
+      const agendaEmptyEl = document.getElementById("agenda-empty");
+      const agendaFooter = document.getElementById("agenda-footer");
+
+      // --- Deteksi Input Dinamis (Kursor vs Sentuh) ---
+      // Set default awal berdasarkan kapabilitas layar
+      window.currentInputMethod = window.matchMedia(
+        "(hover: none), (pointer: coarse)"
+      ).matches
+        ? "touch"
+        : "mouse";
+
+      function setupDynamicInputDetection() {
+        // Jika kursor digerakkan (mouse/trackpad), aktifkan mode kursor
+        document.addEventListener("pointermove", (e) => {
+          if (
+            e.pointerType === "mouse" &&
+            window.currentInputMethod !== "mouse"
+          ) {
+            window.currentInputMethod = "mouse";
+            renderApps(); // Render ulang kartu aplikasi untuk menampilkan animasi
+            if (window.lucide) lucide.createIcons();
+          }
+        });
+
+        // Jika layar disentuh, aktifkan mode sentuh (matikan hover)
+        document.addEventListener(
+          "touchstart",
+          () => {
+            if (window.currentInputMethod !== "touch") {
+              window.currentInputMethod = "touch";
+              renderApps(); // Render ulang kartu aplikasi untuk mematikan animasi
+              if (window.lucide) lucide.createIcons();
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // --- Inisialisasi ---
+      function init() {
+        setupDynamicInputDetection();
+        renderApps();
+        // Kontak, Kalender, dan Pengumuman akan dirender secara otomatis lewat Firebase Listener
+        setupDate();
+        setupEventListeners();
+        if (window.lucide) lucide.createIcons();
+        safeInitFirebase();
+      }
+
+      function renderApps() {
+        if (!appsContainer) return;
+
+        // Gunakan deteksi input dinamis, bukan statis lagi
+        const isTouch = window.currentInputMethod === "touch";
+
+        appsContainer.innerHTML = apps
+          .map((app) => {
+            // Setel class dinamis: Jika HP (isTouch), matikan animasi hover, hanya aktifkan saat di tap (active)
+            const cardClasses = isTouch
+              ? "active:scale-[0.98] active:bg-slate-100"
+              : "hover:bg-white hover:border-blue-300 hover:shadow-2xl hover:shadow-blue-900/10 hover:-translate-y-1 hover:scale-[1.02]";
+
+            const shineClasses = isTouch ? "hidden" : "group-hover:opacity-100";
+            const iconBoxClasses = isTouch
+              ? ""
+              : "group-hover:scale-110 group-hover:-rotate-3";
+            const iconGlowClasses = isTouch
+              ? "hidden"
+              : "group-hover:opacity-20";
+            const titleClasses = isTouch ? "" : "group-hover:text-blue-700";
+
+            // Pada HP, panah penunjuk (arrow) akan selalu tampil. Pada laptop, muncul saat di-hover.
+            const arrowClasses = isTouch
+              ? "opacity-100 translate-x-0 bg-blue-50"
+              : "opacity-0 group-hover:opacity-100 transform -translate-x-3 group-hover:translate-x-0 bg-blue-100";
+
+            const descClasses = isTouch ? "" : "group-hover:text-slate-600";
+            const tagClasses = isTouch
+              ? ""
+              : "group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-700 shadow-sm group-hover:shadow";
+
+            return `
+              <a href="${app.url}" target="_blank" rel="noopener noreferrer"
+                  class="group flex items-start p-5 rounded-2xl border border-slate-100 bg-slate-50 transition-all duration-300 relative overflow-hidden ${cardClasses}"
+              >
+                  <!-- Background Shine Effect -->
+                  <div class="absolute inset-0 bg-gradient-to-br from-blue-50/80 to-transparent opacity-0 transition-opacity duration-500 pointer-events-none ${shineClasses}"></div>
+
+                  <div class="relative flex-shrink-0 p-3.5 rounded-xl ${app.color} text-white mr-4 shadow-md shadow-slate-200 transition-all duration-300 z-10 ${iconBoxClasses}">
+                      <!-- Icon Glow -->
+                      <div class="absolute inset-0 bg-white opacity-0 rounded-xl transition-opacity duration-300 ${iconGlowClasses}"></div>
+                      <i data-lucide="${app.icon}" class="w-6 h-6 relative z-10"></i>
+                  </div>
+                  <div class="flex-1 min-w-0 relative z-10">
+                      <div class="flex items-center justify-between mb-1.5">
+                          <h3 class="text-sm md:text-base font-black text-slate-900 truncate transition-colors duration-300 ${titleClasses}">
+                              ${app.name}
+                          </h3>
+                          <!-- Animated Arrow Button -->
+                          <div class="w-6 h-6 rounded-full flex items-center justify-center transition-all duration-300 ${arrowClasses}">
+                              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-blue-700"></i>
+                          </div>
+                      </div>
+                      <p class="text-xs text-slate-500 line-clamp-3 leading-relaxed mb-2.5 font-medium transition-colors duration-300 ${descClasses}">
+                          ${app.description}
+                      </p>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black tracking-widest uppercase bg-white border border-slate-200 text-slate-500 transition-all duration-300 ${tagClasses}">
+                          ${app.tag}
+                      </span>
+                  </div>
+              </a>
+            `;
+          })
+          .join("");
+      }
+
+      function renderKontak(dataList) {
+        const container = document.getElementById("kontak-container");
+        if (!container) return;
+
+        if (!dataList || dataList.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center mt-12">
+                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                    <i data-lucide="contact" class="w-6 h-6 text-slate-300"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-500">Belum ada kontak</p>
+                <p class="text-[10px] text-slate-400 mt-1 max-w-[200px]">Data direktori kontak internal masih kosong. Silakan tambahkan kontak baru.</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML =
+          '<div class="space-y-3">' +
+          dataList
+            .map((k) => {
+              // Logika Format Tampilan Nomor
+              let phoneDisplay = [];
+              if (k.telp)
+                phoneDisplay.push(
+                  `<span class="flex items-center gap-1" title="Telepon Kantor/Rumah"><i data-lucide="phone" class="w-2.5 h-2.5"></i> ${k.telp}</span>`
+                );
+              if (k.wa)
+                phoneDisplay.push(
+                  `<span class="flex items-center gap-1" title="HP/WhatsApp"><i data-lucide="smartphone" class="w-2.5 h-2.5"></i> ${k.wa}</span>`
+                );
+              let phoneHtml =
+                phoneDisplay.length > 0
+                  ? phoneDisplay.join(
+                      '<span class="mx-1 text-slate-300">|</span>'
+                    )
+                  : '<span class="italic">Tidak ada nomor</span>';
+
+              // Auto-Koreksi Nomor WA (Otomatis ubah 08... menjadi 628...)
+              let cleanWa = "";
+              if (k.wa) {
+                cleanWa = k.wa.replace(/[^0-9]/g, ""); // Buang spasi, strip, atau tanda +
+                if (cleanWa.startsWith("0")) {
+                  cleanWa = "62" + cleanWa.substring(1); // Ganti 0 depan dengan 62
+                }
+              }
+
+              // Logika Tombol Aksi
+              let waButton = cleanWa
+                ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener noreferrer" class="p-1.5 bg-white border border-slate-200 rounded-md text-${
+                    k.warna || "emerald"
+                  }-600 hover:bg-${
+                    k.warna || "emerald"
+                  }-50 shadow-sm transition" title="Kirim WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></a>`
+                : "";
+              let telButton =
+                k.telp || k.wa
+                  ? `<a href="tel:${
+                      k.telp || k.wa
+                    }" class="p-1.5 bg-white border border-slate-200 rounded-md text-${
+                      k.warna || "emerald"
+                    }-600 hover:bg-${
+                      k.warna || "emerald"
+                    }-50 shadow-sm transition" title="Panggil Telepon"><i data-lucide="phone" class="w-3.5 h-3.5"></i></a>`
+                  : "";
+
+              return `
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-slate-100 hover:border-slate-200 transition group relative overflow-hidden">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full bg-${
+                  k.warna || "slate"
+                }-100 text-${
+                k.warna || "slate"
+              }-700 flex items-center justify-center font-bold text-sm shrink-0">${
+                k.inisial
+              }</div>
+                <div>
+                  <h4 class="text-sm font-bold text-slate-800 group-hover:text-blue-700 transition line-clamp-1">${
+                    k.nama
+                  }</h4>
+                  <p class="text-xs text-slate-500 line-clamp-1">${
+                    k.jabatan
+                  }</p>
+                  <p class="text-[11px] font-mono text-slate-400 mt-1 flex flex-wrap items-center gap-y-1">${phoneHtml}</p>
+                </div>
+              </div>
+              <div class="flex gap-1 items-center ml-2 shrink-0">
+                ${telButton}
+                ${waButton}
+                <button onclick="window.openModalForEditKontak('${
+                  k.id
+                }')" class="p-1.5 bg-white border border-slate-200 rounded-md text-slate-400 hover:text-blue-500 hover:bg-blue-50 shadow-sm ml-1 opacity-0 group-hover:opacity-100 transition-all focus:opacity-100" title="Edit Kontak"><i data-lucide="edit-3" class="w-3 h-3"></i></button>
+                <button onclick="window.deleteKontak('${
+                  k.id
+                }')" class="p-1.5 bg-white border border-slate-200 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 shadow-sm opacity-0 group-hover:opacity-100 transition-all focus:opacity-100" title="Hapus Kontak"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+              </div>
+          </div>
+      `;
+            })
+            .join("") +
+          "</div>";
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderKalender(dataList) {
+        const container = document.getElementById("kalender-container");
+        if (!container) return;
+
+        if (!dataList || dataList.length === 0) {
+          container.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center mt-12">
+                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                    <i data-lucide="calendar-off" class="w-6 h-6 text-slate-300"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-500">Belum ada kegiatan</p>
+                <p class="text-[10px] text-slate-400 mt-1 max-w-[200px]">Tidak ada jadwal acara internal dalam waktu dekat. Tambahkan jadwal baru.</p>
+            </div>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const bulanIndo = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "Mei",
+          "Jun",
+          "Jul",
+          "Ags",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Des",
+        ];
+
+        container.innerHTML =
+          '<div class="space-y-3">' +
+          dataList
+            .map((k) => {
+              const dateObj = new Date(k.tanggal);
+              const tgl = dateObj.getDate();
+              const bulan = bulanIndo[dateObj.getMonth()];
+
+              return `
+          <div class="flex items-center gap-4 p-3 rounded-xl border border-slate-100 bg-slate-50 hover:bg-slate-100 hover:border-slate-200 transition group relative overflow-hidden">
+              <div class="flex flex-col items-center justify-center bg-white border border-slate-200 rounded-lg min-w-[4rem] h-16 shadow-sm group-hover:border-indigo-300 transition-colors shrink-0">
+                <span class="text-[10px] font-bold text-red-500 uppercase tracking-wider">${bulan}</span>
+                <span class="text-xl font-black text-slate-800 leading-none mt-0.5">${tgl}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="text-sm font-bold text-slate-800 group-hover:text-indigo-700 transition leading-snug truncate">${k.judul}</h4>
+                <div class="flex items-center gap-3 mt-1.5 truncate">
+                  <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 shrink-0">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> ${k.waktu}
+                  </span>
+                  <span class="text-[11px] font-medium text-slate-500 flex items-center gap-1 truncate">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> <span class="truncate">${k.lokasi}</span>
+                  </span>
+                </div>
+              </div>
+              <div class="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity focus-within:opacity-100 pl-2">
+                 <button onclick="window.deleteKalender('${k.id}')" class="p-1.5 text-slate-300 hover:text-red-500 rounded hover:bg-red-50 transition" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+          </div>
+      `;
+            })
+            .join("") +
+          "</div>";
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // --- LOGIKA ROTASI PENGUMUMAN (CAROUSEL) ---
+      window.broadcastItems = [];
+      window.currentBroadcastIndex = 0;
+      window.broadcastInterval = null;
+
+      function renderBroadcast(dataList) {
+        window.broadcastItems = dataList;
+
+        // Jaga agar index tidak melebihi batas jika data dihapus
+        if (window.currentBroadcastIndex >= window.broadcastItems.length) {
+          window.currentBroadcastIndex = 0;
+        }
+
+        const container = document.getElementById("broadcast-content");
+        const controls = document.getElementById("broadcast-controls");
+
+        if (!container || !controls) return;
+
+        if (!dataList || dataList.length === 0) {
+          window.stopBroadcastRotation();
+          container.innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center py-4 animate-fade-slide">
+                <div class="w-10 h-10 bg-slate-800/50 rounded-full flex items-center justify-center mb-3 border border-slate-700">
+                    <i data-lucide="bell-off" class="w-5 h-5 text-slate-400"></i>
+                </div>
+                <h2 class="text-sm font-bold text-white mb-1">Belum ada pengumuman</h2>
+                <p class="text-[10px] text-slate-400 max-w-[300px] leading-relaxed">Pantau terus portal ini untuk informasi penting atau instruksi pimpinan.</p>
+            </div>
+          `;
+          controls.innerHTML = "";
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        renderCurrentBroadcast();
+        window.startBroadcastRotation();
+      }
+
+      function renderCurrentBroadcast() {
+        const container = document.getElementById("broadcast-content");
+        const controls = document.getElementById("broadcast-controls");
+        if (!container || window.broadcastItems.length === 0) return;
+
+        const bc = window.broadcastItems[window.currentBroadcastIndex];
+        const today = new Date().toLocaleDateString();
+
+        // Cek label BARU & Format Tanggal
+        let isNew = false;
+        let dateStr = "Waktu tidak diketahui";
+        if (bc.createdAt) {
+          const bcDate = bc.createdAt.toDate
+            ? bc.createdAt.toDate()
+            : new Date(bc.createdAt);
+          if (bcDate.toLocaleDateString() === today) isNew = true;
+          dateStr = bcDate.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+        }
+
+        let badgeColor = "bg-slate-700 text-slate-300";
+        if (bc.kategori === "Penting")
+          badgeColor = "bg-red-500/20 text-red-400 border border-red-500/30";
+        if (bc.kategori === "SOP")
+          badgeColor = "bg-blue-500/20 text-blue-400 border border-blue-500/30";
+        if (bc.kategori === "Info")
+          badgeColor =
+            "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+        if (bc.kategori === "Partner")
+          badgeColor =
+            "bg-fuchsia-500/20 text-fuchsia-400 border border-fuchsia-500/30";
+
+        // Inject HTML dengan kelas animasi baru (agar me-reset animasi setiap ganti slide)
+        // Menggunakan trik force reflow untuk trigger ulang animasi
+        container.innerHTML = "";
+
+        setTimeout(() => {
+          container.innerHTML = `
+            <div class="relative group w-full animate-fade-slide pr-8">
+                <div class="absolute top-0 right-0 flex gap-1 z-10 opacity-0 group-hover:opacity-100 transition">
+                    <button onclick="window.openModalForEditBroadcast('${
+                      bc.id
+                    }')" class="p-1.5 bg-slate-800 border border-slate-700 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg shadow-sm" title="Edit Pengumuman"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                    <button onclick="window.deleteBroadcast('${
+                      bc.id
+                    }')" class="p-1.5 bg-slate-800 border border-slate-700 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg shadow-sm" title="Hapus Pengumuman"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+                
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="px-2 py-0.5 ${badgeColor} text-[10px] font-bold rounded uppercase tracking-wider">${
+            bc.kategori || "Info"
+          }</span>
+                  ${
+                    isNew
+                      ? `<span class="px-2 py-0.5 bg-red-500 text-white text-[9px] font-bold rounded animate-pulse shadow-sm">BARU</span>`
+                      : ""
+                  }
+                  <span class="text-[10px] text-slate-400 font-medium"><i data-lucide="clock" class="w-3.5 h-3.5 inline mr-0.5 relative -top-[1px]"></i> ${dateStr}</span>
+                </div>
+                
+                <h2 class="text-xl md:text-2xl font-black text-white mb-3 leading-snug line-clamp-2">${
+                  bc.judul
+                }</h2>
+                
+                <!-- Area teks kini bisa di-scroll jika isinya sangat panjang -->
+                <div class="rte-content text-slate-200 text-sm md:text-base leading-relaxed max-w-4xl mb-5 max-h-[160px] overflow-y-auto custom-scrollbar pr-2">${
+                  bc.isi
+                }</div>
+                
+                ${
+                  bc.link
+                    ? `
+                <a href="${bc.link}" target="_blank" rel="noopener noreferrer" class="inline-flex px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 text-[11px] font-bold rounded-lg transition-colors items-center gap-1.5 shadow-sm active:scale-95">
+                  Buka Dokumen <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+                `
+                    : ""
+                }
+            </div>
+            `;
+          if (window.lucide) lucide.createIcons();
+        }, 10);
+
+        // Render Dots
+        if (window.broadcastItems.length > 1) {
+          controls.innerHTML = window.broadcastItems
+            .map(
+              (_, idx) => `
+                <button onclick="window.setBroadcast(${idx})" class="w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+                idx === window.currentBroadcastIndex
+                  ? "w-4 bg-amber-500"
+                  : "bg-slate-600 hover:bg-slate-400"
+              }"></button>
+            `
+            )
+            .join("");
+        } else {
+          controls.innerHTML = ""; // Sembunyikan titik jika hanya ada 1
+        }
+      }
+
+      window.nextBroadcast = () => {
+        if (window.broadcastItems.length <= 1) return;
+        window.currentBroadcastIndex =
+          (window.currentBroadcastIndex + 1) % window.broadcastItems.length;
+        renderCurrentBroadcast();
+      };
+
+      window.setBroadcast = (index) => {
+        window.currentBroadcastIndex = index;
+        renderCurrentBroadcast();
+        window.startBroadcastRotation(); // Reset timer saat diklik manual
+      };
+
+      window.startBroadcastRotation = () => {
+        window.stopBroadcastRotation();
+        if (window.broadcastItems.length > 1) {
+          window.broadcastInterval = setInterval(window.nextBroadcast, 6000); // Ganti tiap 6 detik
+        }
+      };
+
+      window.stopBroadcastRotation = () => {
+        if (window.broadcastInterval) {
+          clearInterval(window.broadcastInterval);
+          window.broadcastInterval = null;
+        }
+      };
+
+      // --- Penanganan Firebase ---
+      let db = null;
+      let currentUser = null;
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDL-xur59oE7trAKVVCdG57lAjKY7dKpYM",
+        authDomain: "silo-coorporate.firebaseapp.com",
+        projectId: "silo-coorporate",
+        storageBucket: "silo-coorporate.firebasestorage.app",
+        messagingSenderId: "467256135755",
+        appId: "1:467256135755:web:1857c22c8c1b0113243dce",
+        measurementId: "G-L64L59CBM5",
+      };
+
+      async function safeInitFirebase() {
+        try {
+          const app = initializeApp(firebaseConfig);
+          const analytics = getAnalytics(app);
+          const auth = getAuth(app);
+          db = getFirestore(app);
+
+          onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+              setupRealtimeAgenda();
+              setupRealtimeKontak();
+              setupRealtimeKalender();
+              setupRealtimeBroadcast();
+              setupRealtimePenugasan();
+            } else {
+              signInAnonymously(auth).catch((err) =>
+                console.error("Anon auth failed", err)
+              );
+            }
+          });
+
+          if (
+            typeof __initial_auth_token !== "undefined" &&
+            __initial_auth_token
+          ) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+        } catch (error) {
+          console.warn("Firebase init failed:", error);
+          agendaLoadingEl.innerHTML = `
+          <div class="text-center p-6 bg-red-50 rounded-xl border border-red-100">
+              <i data-lucide="wifi-off" class="w-8 h-8 mx-auto text-red-400 mb-2"></i>
+              <h4 class="text-sm font-bold text-red-800 mb-1">Koneksi Database Gagal</h4>
+              <span class="text-xs text-red-600 block mb-4">Periksa jaringan internet Anda.</span>
+              <button onclick="location.reload()" class="px-4 py-2 bg-white border border-red-200 text-red-700 text-xs font-bold rounded-lg hover:bg-red-50 transition-colors shadow-sm">
+                  <i data-lucide="refresh-cw" class="w-3 h-3 inline mr-1"></i> Muat Ulang
+              </button>
+          </div>
+        `;
+          lucide.createIcons();
+        }
+      }
+
+      function setupRealtimeAgenda() {
+        if (!db || !currentUser) return;
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const agendaRef = collection(
+          db,
+          "artifacts",
+          currentAppId,
+          "public",
+          "data",
+          "agenda_silo"
+        );
+
+        onSnapshot(
+          agendaRef,
+          (snapshot) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const validItems = [];
+            window.agendaItemsMap = {}; // Simpan di global map untuk keperluan edit
+
+            snapshot.docs.forEach((document) => {
+              const item = { id: document.id, ...document.data() };
+              window.agendaItemsMap[item.id] = item;
+
+              if (item.date) {
+                const itemDate = new Date(item.date);
+                // JIKA TANGGAL SUDAH LEWAT DARI HARI INI
+                if (itemDate < today) {
+                  // AUTO-DELETE: Hapus permanen dari Database supaya tidak numpuk
+                  deleteDoc(
+                    doc(
+                      db,
+                      "artifacts",
+                      currentAppId,
+                      "public",
+                      "data",
+                      "agenda_silo",
+                      item.id
+                    )
+                  ).catch((err) =>
+                    console.error("Gagal menghapus otomatis:", err)
+                  );
+                  return; // Lewati
+                }
+              }
+              validItems.push(item);
+            });
+
+            validItems.sort((a, b) => {
+              const dateA = a.date || "";
+              const dateB = b.date || "";
+              if (dateA !== dateB) return dateA.localeCompare(dateB);
+              return (a.time || "").localeCompare(b.time || "");
+            });
+
+            renderAgendaTimeline(validItems);
+          },
+          (error) => {
+            console.error("Error fetching agenda:", error);
+            agendaLoadingEl.innerHTML = `
+            <div class="text-center p-4">
+                <i data-lucide="alert-triangle" class="w-8 h-8 mx-auto text-amber-500 mb-2"></i>
+                <span class="text-xs font-bold text-slate-600">Gagal sinkronisasi data agenda.</span>
+            </div>
+          `;
+            lucide.createIcons();
+          }
+        );
+      }
+
+      function setupRealtimeKontak() {
+        if (!db || !currentUser) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const kontakRef = collection(
+          db,
+          "artifacts",
+          currentAppId,
+          "public",
+          "data",
+          "kontak_silo"
+        );
+
+        onSnapshot(
+          kontakRef,
+          (snapshot) => {
+            window.kontakItems = [];
+            snapshot.docs.forEach((document) => {
+              window.kontakItems.push({ id: document.id, ...document.data() });
+            });
+            // Urutkan alfabetis berdasarkan nama
+            window.kontakItems.sort((a, b) =>
+              (a.nama || "").localeCompare(b.nama || "")
+            );
+
+            // Terapkan filter pencarian jika sedang ada yang diketik
+            const searchVal =
+              document.getElementById("search-kontak")?.value.toLowerCase() ||
+              "";
+            if (searchVal) {
+              const filtered = window.kontakItems.filter(
+                (k) =>
+                  (k.nama || "").toLowerCase().includes(searchVal) ||
+                  (k.jabatan || "").toLowerCase().includes(searchVal)
+              );
+              renderKontak(filtered);
+            } else {
+              renderKontak(window.kontakItems);
+            }
+          },
+          (error) => console.error("Error fetching kontak:", error)
+        );
+      }
+
+      function setupRealtimeKalender() {
+        if (!db || !currentUser) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const kalenderRef = collection(
+          db,
+          "artifacts",
+          currentAppId,
+          "public",
+          "data",
+          "kalender_silo"
+        );
+
+        onSnapshot(
+          kalenderRef,
+          (snapshot) => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const items = [];
+
+            snapshot.docs.forEach((document) => {
+              const item = { id: document.id, ...document.data() };
+
+              if (item.tanggal) {
+                const itemDate = new Date(item.tanggal);
+                // Menghapus otomatis jadwal internal yang sudah terlewat (Auto Clean)
+                if (itemDate < today) {
+                  deleteDoc(
+                    doc(
+                      db,
+                      "artifacts",
+                      currentAppId,
+                      "public",
+                      "data",
+                      "kalender_silo",
+                      item.id
+                    )
+                  ).catch((e) => console.log(e));
+                  return;
+                }
+              }
+              items.push(item);
+            });
+
+            // Urutkan berdasarkan tanggal terdekat
+            items.sort((a, b) =>
+              (a.tanggal || "").localeCompare(b.tanggal || "")
+            );
+            renderKalender(items);
+          },
+          (error) => console.error("Error fetching kalender:", error)
+        );
+      }
+
+      function setupRealtimeBroadcast() {
+        if (!db || !currentUser) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const bcRef = collection(
+          db,
+          "artifacts",
+          currentAppId,
+          "public",
+          "data",
+          "broadcast_silo"
+        );
+
+        onSnapshot(
+          bcRef,
+          (snapshot) => {
+            const items = [];
+            snapshot.docs.forEach((document) => {
+              items.push({ id: document.id, ...document.data() });
+            });
+
+            // Urutkan berdasarkan waktu pembuatan (terbaru di atas)
+            items.sort((a, b) => {
+              const timeA = a.createdAt
+                ? a.createdAt.toMillis
+                  ? a.createdAt.toMillis()
+                  : new Date(a.createdAt).getTime()
+                : 0;
+              const timeB = b.createdAt
+                ? b.createdAt.toMillis
+                  ? b.createdAt.toMillis()
+                  : new Date(b.createdAt).getTime()
+                : 0;
+              return timeB - timeA;
+            });
+            renderBroadcast(items);
+          },
+          (error) => console.error("Error fetching broadcast:", error)
+        );
+      }
+
+      // --- LOGIKA TIMELINE DI ATAS ---
+
+      // Bantuan untuk menentukan "Hari Ini", "Besok", atau format tanggal umum
+      function getRelativeDateLabel(dateString) {
+        if (!dateString) return "Jadwal Tanpa Tanggal";
+
+        const targetDate = new Date(dateString);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        if (targetDate.getTime() === today.getTime()) {
+          return { label: "HARI INI", isToday: true, isTomorrow: false };
+        } else if (targetDate.getTime() === tomorrow.getTime()) {
+          return { label: "BESOK", isToday: false, isTomorrow: true };
+        } else {
+          const options = { weekday: "long", day: "numeric", month: "long" };
+          return {
+            label: targetDate.toLocaleDateString("id-ID", options),
+            isToday: false,
+            isTomorrow: false,
+          };
+        }
+      }
+
+      function renderAgendaTimeline(items) {
+        agendaLoadingEl.classList.add("hidden");
+        agendaFooter.classList.remove("hidden");
+
+        // Perbarui Statistik Cepat di Header
+        let countSidang = 0;
+        let countMeeting = 0;
+        let countDeadline = 0;
+        items.forEach((i) => {
+          if (i.type === "Sidang") countSidang++;
+          else if (i.type === "Meeting") countMeeting++;
+          else if (i.type === "Deadline") countDeadline++;
+        });
+
+        const statsEl = document.getElementById("agenda-stats");
+        if (statsEl) {
+          statsEl.innerHTML = `
+            <span class="flex items-center gap-1.5"><div class="w-2 h-2 rounded-full bg-red-400 shadow-sm shadow-red-500/50"></div>${countSidang} Sidang</span>
+            <span class="flex items-center gap-1.5"><div class="w-2 h-2 rounded-full bg-blue-400 shadow-sm shadow-blue-500/50"></div>${countMeeting} Rapat</span>
+            <span class="flex items-center gap-1.5"><div class="w-2 h-2 rounded-full bg-orange-400 shadow-sm shadow-orange-500/50"></div>${countDeadline} Batas Waktu</span>
+         `;
+        }
+
+        if (items.length === 0) {
+          agendaListEl.classList.add("hidden");
+          agendaEmptyEl.classList.remove("hidden");
+          return;
+        }
+
+        agendaEmptyEl.classList.add("hidden");
+        agendaListEl.classList.remove("hidden");
+
+        const grouped = {};
+        items.forEach((item) => {
+          const dateKey = item.date || "No Date";
+          if (!grouped[dateKey]) grouped[dateKey] = [];
+          grouped[dateKey].push(item);
+        });
+
+        // Struktur HTML Timeline
+        let html = '<div class="relative pl-3">';
+        // Garis panjang timeline di latar belakang
+        html +=
+          '<div class="absolute top-2 bottom-0 left-[19px] w-0.5 bg-slate-200"></div>';
+
+        for (const [date, dayItems] of Object.entries(grouped)) {
+          const dateInfo = getRelativeDateLabel(date);
+
+          // Styling Header Tanggal
+          let headerColor = "text-slate-500 bg-slate-100";
+          let dotClass = "bg-slate-300 border-slate-50";
+
+          if (dateInfo.isToday) {
+            headerColor = "text-amber-700 bg-amber-100/50";
+            dotClass = "bg-amber-500 border-amber-100 pulse-ring";
+          } else if (dateInfo.isTomorrow) {
+            headerColor = "text-blue-700 bg-blue-50";
+            dotClass = "bg-blue-400 border-blue-50";
+          }
+
+          html += `
+          <div class="relative mb-6">
+              <!-- Dot Tanggal -->
+              <div class="absolute left-0 top-1.5 w-4 h-4 rounded-full border-[3px] z-10 ${dotClass}"></div>
+              
+              <!-- Label Tanggal -->
+              <div class="ml-8 mb-4 inline-block px-3 py-1.5 rounded-md text-xs font-black tracking-widest uppercase shadow-sm ${headerColor}">
+                  ${dateInfo.label}
+              </div>
+              
+              <!-- Wadah Card Event -->
+              <div class="ml-8 space-y-4 relative z-10">
+        `;
+
+          dayItems.forEach((item) => {
+            let cardAccent = "border-slate-200";
+            let typeBadge = "";
+            let iconClass = "";
+
+            if (item.type === "Sidang" || item.type === "Sidang Pengadilan") {
+              cardAccent = "border-l-red-500";
+              typeBadge = "bg-red-50 text-red-700 border-red-100";
+              iconClass = "text-red-500";
+            } else if (
+              item.type === "Meeting" ||
+              item.type === "Meeting Klien/Tim"
+            ) {
+              cardAccent = "border-l-blue-500";
+              typeBadge = "bg-blue-50 text-blue-700 border-blue-100";
+              iconClass = "text-blue-500";
+            } else if (
+              item.type === "Deadline" ||
+              item.type === "Deadline Berkas"
+            ) {
+              cardAccent = "border-l-orange-500";
+              typeBadge = "bg-orange-50 text-orange-700 border-orange-100";
+              iconClass = "text-orange-500";
+            } else {
+              cardAccent = "border-l-slate-400";
+              typeBadge = "bg-slate-100 text-slate-600 border-slate-200";
+              iconClass = "text-slate-400";
+            }
+
+            // Tipe cadangan (untuk data lama)
+            let displayType = item.type;
+            if (displayType.includes("Pengadilan")) displayType = "Sidang";
+            if (displayType.includes("Meeting")) displayType = "Rapat";
+            if (displayType.includes("Deadline")) displayType = "Batas Waktu";
+
+            html += `
+              <div class="group bg-white rounded-xl border border-slate-200 border-l-[4px] ${cardAccent} p-4 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5">
+                  <div class="flex justify-between items-start mb-2.5">
+                      <div class="flex items-center gap-2">
+                          <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700">
+                              <i data-lucide="clock" class="w-3.5 h-3.5 mr-1 ${iconClass}"></i> ${
+              item.time
+            }
+                          </span>
+                          <span class="inline-flex px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded border ${typeBadge}">
+                              ${displayType}
+                          </span>
+                          ${
+                            item.isImportant
+                              ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-700 border border-red-200 animate-pulse"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 mr-1"></i> Penting</span>`
+                              : ""
+                          }
+                      </div>
+                      <div class="flex gap-1">
+                          <button onclick="window.openModalForEdit('${
+                            item.id
+                          }')" 
+                              class="p-1.5 rounded-md opacity-0 group-hover:opacity-100 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all focus:opacity-100"
+                              title="Edit Agenda">
+                              <i data-lucide="edit-3" class="w-4 h-4"></i>
+                          </button>
+                          <button onclick="window.deleteAgenda('${item.id}')" 
+                              class="p-1.5 rounded-md opacity-0 group-hover:opacity-100 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-all focus:opacity-100"
+                              title="Hapus Agenda">
+                              <i data-lucide="trash-2" class="w-4 h-4"></i>
+                          </button>
+                      </div>
+                  </div>
+                  
+                  <h4 class="text-base font-bold text-slate-800 mb-2 leading-snug">
+                      ${item.title}
+                  </h4>
+                  
+                  <div class="flex items-start text-xs font-medium text-slate-500">
+                      <i data-lucide="map-pin" class="w-4 h-4 mr-1.5 text-slate-400 shrink-0 mt-0.5"></i>
+                      <span class="line-clamp-2">${item.location}</span>
+                  </div>
+              </div>
+          `;
+          });
+
+          html += `</div></div>`;
+        }
+
+        html += "</div>";
+        agendaListEl.innerHTML = html;
+        lucide.createIcons();
+      }
+
+      // --- Fungsi Bantuan ---
+      function setupDate() {
+        const updateDateTime = () => {
+          const now = new Date();
+          const dateStr = now.toLocaleDateString("id-ID", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+          const timeStr = now
+            .toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit",
+            })
+            .replace(/\./g, ":"); // Pastikan format jam menggunakan titik dua
+
+          const clockSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-400"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+          const htmlContent = `<span class="text-amber-400">${dateStr}</span> <span class="text-slate-500 px-2.5">|</span> <span class="text-white bg-slate-800 px-2 py-0.5 rounded-md border border-slate-700/50 shadow-inner flex items-center gap-1.5">${clockSvg} <span class="tabular-nums">${timeStr}</span> WIB</span>`;
+
+          const desktopEl = document.getElementById("current-date");
+          const mobileEl = document.getElementById("mobile-date");
+
+          if (desktopEl) desktopEl.innerHTML = htmlContent;
+          if (mobileEl) mobileEl.innerHTML = htmlContent;
+        };
+
+        // Panggil pertama kali
+        updateDateTime();
+        // Set interval untuk mengupdate setiap 1 detik
+        setInterval(updateDateTime, 1000);
+      }
+
+      function setupEventListeners() {
+        const navbar = document.getElementById("navbar");
+        const navBrand = document.getElementById("nav-brand");
+        const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+
+        window.addEventListener("scroll", () => {
+          if (window.scrollY > 20) {
+            navbar.classList.remove(
+              "bg-slate-900",
+              "py-3",
+              "border-b",
+              "border-slate-800"
+            );
+            navbar.classList.add("bg-white/95", "backdrop-blur-md", "py-2");
+            navBrand.classList.remove("text-white");
+            navBrand.classList.add("text-slate-900");
+            mobileMenuBtn.classList.remove("text-white");
+            mobileMenuBtn.classList.add("text-slate-900");
+          } else {
+            navbar.classList.add(
+              "bg-slate-900",
+              "py-3",
+              "border-b",
+              "border-slate-800"
+            );
+            navbar.classList.remove("bg-white/95", "backdrop-blur-md", "py-2");
+            navBrand.classList.add("text-white");
+            navBrand.classList.remove("text-slate-900");
+            mobileMenuBtn.classList.add("text-white");
+            mobileMenuBtn.classList.remove("text-slate-900");
+          }
+        });
+
+        const mobileMenu = document.getElementById("mobile-menu");
+        document
+          .getElementById("mobile-menu-btn")
+          .addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+          });
+
+        const modalAdd = document.getElementById("modal-add");
+        const closeModal = () => modalAdd.classList.add("hidden");
+
+        window.openModalForAdd = () => {
+          modalAdd.classList.remove("hidden");
+          document.getElementById("form-agenda").reset();
+          document.getElementById("input-id").value = "";
+          document.getElementById(
+            "modal-title-text"
+          ).innerHTML = `<div class="p-1.5 bg-amber-100 text-amber-600 rounded-lg"><i data-lucide="calendar-plus" class="w-5 h-5"></i></div> Entri Agenda Baru`;
+
+          document.getElementById("input-date").valueAsDate = new Date();
+          const d = new Date();
+          d.setMinutes(0);
+          document.getElementById("input-time").value = d
+            .toTimeString()
+            .slice(0, 5);
+        };
+
+        window.openModalForEdit = (id) => {
+          const item = window.agendaItemsMap[id];
+          if (!item) return;
+
+          modalAdd.classList.remove("hidden");
+          document.getElementById("input-id").value = item.id;
+          document.getElementById("input-title").value = item.title || "";
+          document.getElementById("input-date").value = item.date || "";
+          document.getElementById("input-time").value = item.time || "";
+          document.getElementById("input-type").value = item.type || "Sidang";
+          document.getElementById("input-location").value = item.location || "";
+          document.getElementById("input-important").checked =
+            !!item.isImportant;
+
+          document.getElementById(
+            "modal-title-text"
+          ).innerHTML = `<div class="p-1.5 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="edit-3" class="w-5 h-5"></i></div> Edit Agenda`;
+        };
+
+        document
+          .getElementById("btn-add-agenda")
+          .addEventListener("click", window.openModalForAdd);
+        document
+          .getElementById("btn-add-empty")
+          .addEventListener("click", window.openModalForAdd);
+        document
+          .getElementById("btn-close-modal")
+          .addEventListener("click", closeModal);
+        document
+          .getElementById("btn-cancel-modal")
+          .addEventListener("click", closeModal);
+        document
+          .getElementById("form-agenda")
+          .addEventListener("submit", handleAddAgenda);
+
+        // Pendaftaran Event Listener Untuk Form Baru
+        document
+          .getElementById("form-kontak")
+          .addEventListener("submit", handleAddKontak);
+        document
+          .getElementById("form-kalender")
+          .addEventListener("submit", handleAddKalender);
+        document
+          .getElementById("form-broadcast")
+          .addEventListener("submit", handleAddBroadcast);
+        document
+          .getElementById("form-penugasan")
+          .addEventListener("submit", handleAddPenugasan);
+
+        // Pendaftaran Event Listener Untuk Fitur Pencarian Cepat
+        document
+          .getElementById("search-kontak")
+          ?.addEventListener("input", (e) => {
+            const keyword = e.target.value.toLowerCase();
+            if (!window.kontakItems) return;
+            const filtered = window.kontakItems.filter(
+              (k) =>
+                (k.nama || "").toLowerCase().includes(keyword) ||
+                (k.jabatan || "").toLowerCase().includes(keyword)
+            );
+            renderKontak(filtered);
+          });
+
+        // Event Listener untuk Searchable Dropdown Kontak Penugasan
+        const searchKontakTugas = document.getElementById(
+          "tugas-search-kontak"
+        );
+        const dropdownListTugas = document.getElementById(
+          "tugas-dropdown-list"
+        );
+        const wrapperDropdownTugas = document.getElementById(
+          "dropdown-kontak-wrapper"
+        );
+
+        if (searchKontakTugas) {
+          searchKontakTugas.addEventListener("focus", () => {
+            renderListKontakPenugasan(searchKontakTugas.value);
+            dropdownListTugas.classList.remove("hidden");
+          });
+          searchKontakTugas.addEventListener("input", (e) => {
+            renderListKontakPenugasan(e.target.value);
+            dropdownListTugas.classList.remove("hidden");
+          });
+        }
+
+        // Sembunyikan dropdown jika klik di luar area
+        document.addEventListener("click", (e) => {
+          if (
+            wrapperDropdownTugas &&
+            !wrapperDropdownTugas.contains(e.target)
+          ) {
+            dropdownListTugas?.classList.add("hidden");
+          }
+        });
+      }
+
+      // --- Logika Buka/Tutup Modal Baru ---
+      window.openModalKontak = () => {
+        document.getElementById("modal-add-kontak").classList.remove("hidden");
+        document.getElementById("form-kontak").reset();
+        document.getElementById("kontak-id").value = "";
+        document.getElementById("kontak-warna").value = "emerald"; // default
+        document.getElementById(
+          "modal-title-kontak"
+        ).innerHTML = `<div class="p-1.5 bg-rose-100 text-rose-600 rounded-lg"><i data-lucide="user-plus" class="w-5 h-5"></i></div> Entri Kontak Baru`;
+      };
+
+      window.openModalForEditKontak = (id) => {
+        const k = window.kontakItems.find((x) => x.id === id);
+        if (!k) return;
+        document.getElementById("modal-add-kontak").classList.remove("hidden");
+        document.getElementById(
+          "modal-title-kontak"
+        ).innerHTML = `<div class="p-1.5 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="edit-3" class="w-5 h-5"></i></div> Edit Kontak`;
+
+        document.getElementById("kontak-id").value = k.id;
+        document.getElementById("kontak-nama").value = k.nama || "";
+        document.getElementById("kontak-inisial").value = k.inisial || "";
+        document.getElementById("kontak-jabatan").value = k.jabatan || "";
+        document.getElementById("kontak-telp").value = k.telp || "";
+        document.getElementById("kontak-wa").value = k.wa || "";
+        document.getElementById("kontak-warna").value = k.warna || "emerald";
+      };
+
+      window.closeModalKontak = () => {
+        document.getElementById("modal-add-kontak").classList.add("hidden");
+      };
+
+      window.openModalKalender = () => {
+        document
+          .getElementById("modal-add-kalender")
+          .classList.remove("hidden");
+        document.getElementById("form-kalender").reset();
+        document.getElementById("kalender-tanggal").valueAsDate = new Date();
+        document.getElementById("kalender-waktu").value = "09:00";
+      };
+
+      window.closeModalKalender = () => {
+        document.getElementById("modal-add-kalender").classList.add("hidden");
+      };
+
+      window.openModalBroadcast = () => {
+        document
+          .getElementById("modal-add-broadcast")
+          .classList.remove("hidden");
+        document.getElementById("form-broadcast").reset();
+        document.getElementById("bc-id").value = "";
+        document.getElementById("bc-isi").innerHTML = "";
+        document.getElementById(
+          "modal-title-bc"
+        ).innerHTML = `<div class="p-1.5 bg-amber-100 text-amber-600 rounded-lg"><i data-lucide="megaphone" class="w-5 h-5"></i></div> Buat Pengumuman Baru`;
+      };
+
+      window.openModalForEditBroadcast = (id) => {
+        const bc = window.broadcastItems.find((b) => b.id === id);
+        if (!bc) return;
+        document
+          .getElementById("modal-add-broadcast")
+          .classList.remove("hidden");
+        document.getElementById(
+          "modal-title-bc"
+        ).innerHTML = `<div class="p-1.5 bg-blue-100 text-blue-600 rounded-lg"><i data-lucide="edit-3" class="w-5 h-5"></i></div> Edit Pengumuman`;
+
+        document.getElementById("bc-id").value = bc.id;
+        document.getElementById("bc-judul").value = bc.judul || "";
+        document.getElementById("bc-isi").innerHTML = bc.isi || "";
+        document.getElementById("bc-kategori").value = bc.kategori || "Info";
+        document.getElementById("bc-link").value = bc.link || "";
+      };
+
+      window.closeModalBroadcast = () => {
+        document.getElementById("modal-add-broadcast").classList.add("hidden");
+      };
+
+      // --- Logika Buka/Tutup Modal Penugasan Tim ---
+      window.tugasPICs = []; // Variabel global untuk menampung PIC multipel
+
+      window.addPicTugasManual = () => {
+        const nama = document.getElementById("tugas-pic").value.trim();
+        const wa = document.getElementById("tugas-wa").value.trim();
+        if (!nama)
+          return alert("Isi minimal Nama PIC jika ingin menambah manual.");
+        window.tugasPICs.push({ nama, wa });
+        document.getElementById("tugas-pic").value = "";
+        document.getElementById("tugas-wa").value = "";
+        renderPicList();
+      };
+
+      function renderPicList() {
+        const list = document.getElementById("tugas-pic-list");
+        if (!list) return;
+        list.innerHTML = window.tugasPICs
+          .map(
+            (pic, i) => `
+          <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-[10px] font-bold text-emerald-800 shadow-sm animate-in">
+              <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-600"></i> ${pic.nama}
+              <button type="button" onclick="window.removePicTugas(${i})" class="ml-1.5 text-emerald-400 hover:text-red-500 transition"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i></button>
+          </div>
+        `
+          )
+          .join("");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.removePicTugas = (index) => {
+        window.tugasPICs.splice(index, 1);
+        renderPicList();
+      };
+
+      window.handlePilihKontakTugas = (kontakId) => {
+        if (!kontakId) return;
+        const kontak = window.kontakItems.find((k) => k.id === kontakId);
+        if (kontak) {
+          window.tugasPICs.push({
+            nama: kontak.nama,
+            wa: kontak.wa || kontak.telp || "",
+          });
+          renderPicList();
+          document.getElementById("tugas-search-kontak").value = "";
+          document
+            .getElementById("tugas-dropdown-list")
+            .classList.add("hidden");
+        }
+      };
+
+      function renderListKontakPenugasan(searchTerm = "") {
+        const dropdownList = document.getElementById("tugas-dropdown-list");
+        if (!dropdownList || !window.kontakItems) return;
+
+        const filtered = window.kontakItems.filter(
+          (k) =>
+            (k.nama || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (k.jabatan || "").toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+        if (filtered.length === 0) {
+          dropdownList.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center italic">Kontak tidak ditemukan</div>`;
+        } else {
+          dropdownList.innerHTML = filtered
+            .map(
+              (k) => `
+            <div onclick="window.handlePilihKontakTugas('${
+              k.id
+            }')" class="p-2.5 hover:bg-emerald-50 cursor-pointer border-b border-slate-50 last:border-0 transition flex flex-col">
+              <span class="text-xs font-bold text-slate-800">${k.nama}</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">${
+                k.jabatan || "Tim Internal"
+              }</span>
+            </div>
+          `
+            )
+            .join("");
+        }
+      }
+
+      function populateDropdownKontak() {
+        const searchInput = document.getElementById("tugas-search-kontak");
+        const dropdownList = document.getElementById("tugas-dropdown-list");
+        if (searchInput) searchInput.value = "";
+        if (dropdownList) dropdownList.classList.add("hidden");
+        renderListKontakPenugasan("");
+      }
+
+      window.openModalPenugasan = () => {
+        document
+          .getElementById("modal-add-penugasan")
+          .classList.remove("hidden");
+        document.getElementById("form-penugasan").reset();
+        document.getElementById("tugas-id").value = "";
+        window.tugasPICs = []; // Reset list PIC
+        renderPicList();
+        populateDropdownKontak();
+
+        // Uncheck semua kategori
+        document
+          .querySelectorAll(".k-cb")
+          .forEach((cb) => (cb.checked = false));
+      };
+
+      window.closeModalPenugasan = () => {
+        document.getElementById("modal-add-penugasan").classList.add("hidden");
+      };
+
+      window.openModalForEditPenugasan = (id) => {
+        const tugas = window.penugasanItemsMap[id];
+        if (!tugas) return;
+
+        document
+          .getElementById("modal-add-penugasan")
+          .classList.remove("hidden");
+
+        document.getElementById("tugas-id").value = tugas.id;
+        document.getElementById("tugas-judul").value = tugas.judul || "";
+        document.getElementById("tugas-deadline").value = tugas.deadline || "";
+        document.getElementById("tugas-desc").value = tugas.deskripsi || "";
+
+        // Centang Kategori
+        const categories = (tugas.kategori || "").split(", ");
+        document.querySelectorAll(".k-cb").forEach((cb) => {
+          cb.checked = categories.includes(cb.value);
+        });
+
+        // PERBAIKAN: Load PIC Multipel ke daftar (Dukungan data lama & baru)
+        if (tugas.pics && Array.isArray(tugas.pics)) {
+          window.tugasPICs = [...tugas.pics];
+        } else {
+          window.tugasPICs = [
+            { nama: tugas.picNama || "", wa: tugas.picWa || "" },
+          ];
+        }
+        renderPicList();
+
+        populateDropdownKontak();
+      };
+
+      // --- LOGIKA PENUGASAN TIM (Firebase & WhatsApp) ---
+      function setupRealtimePenugasan() {
+        if (!db || !currentUser) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        const penugasanRef = collection(
+          db,
+          "artifacts",
+          currentAppId,
+          "public",
+          "data",
+          "penugasan_silo"
+        );
+
+        onSnapshot(
+          penugasanRef,
+          (snapshot) => {
+            const items = [];
+            window.penugasanItemsMap = {}; // Simpan ke global map untuk keperluan edit
+            snapshot.docs.forEach((doc) => {
+              const data = { id: doc.id, ...doc.data() };
+              items.push(data);
+              window.penugasanItemsMap[doc.id] = data; // Tambahkan ke map
+            });
+
+            // Urutkan: Yang Aktif di atas, lalu berdasarkan Deadline tercepat
+            items.sort((a, b) => {
+              if (a.status !== b.status) return a.status === "Aktif" ? -1 : 1;
+              const dateA = new Date(a.deadline).getTime();
+              const dateB = new Date(b.deadline).getTime();
+              return dateA - dateB;
+            });
+            renderPenugasan(items);
+          },
+          (error) => console.error("Error fetching penugasan:", error)
+        );
+      }
+
+      function renderPenugasan(dataList) {
+        const container = document.getElementById("penugasan-container");
+        if (!container) return;
+
+        if (!dataList || dataList.length === 0) {
+          container.className =
+            "flex flex-col items-center justify-center text-center h-full min-h-[250px]";
+          container.innerHTML = `
+            <div class="w-14 h-14 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                <i data-lucide="clipboard-check" class="w-7 h-7 text-slate-300"></i>
+            </div>
+            <p class="text-base font-bold text-slate-500">Belum Ada Penugasan</p>
+            <p class="text-xs text-slate-400 mt-1">Delegasikan tugas baru kepada tim Anda.</p>
+          `;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        container.className =
+          "overflow-y-auto custom-scrollbar flex-1 relative grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4";
+        container.innerHTML = dataList
+          .map((tugas) => {
+            const isSelesai = tugas.status === "Selesai";
+
+            // Render Multi-Kategori Badges
+            const categoriesArray = (tugas.kategori || "Umum")
+              .split(",")
+              .map((s) => s.trim());
+            const badgesHtml = categoriesArray
+              .map((cat) => {
+                let badgeColor = "bg-slate-100 text-slate-600 border-slate-200";
+                if (cat === "Riset")
+                  badgeColor = "bg-blue-50 text-blue-700 border-blue-200";
+                else if (cat === "Litigasi")
+                  badgeColor = "bg-red-50 text-red-700 border-red-200";
+                else if (cat === "Korporate")
+                  badgeColor = "bg-amber-50 text-amber-700 border-amber-200";
+                else if (cat === "Rumah Tangga")
+                  badgeColor = "bg-teal-50 text-teal-700 border-teal-200";
+                else if (cat === "Markom")
+                  badgeColor =
+                    "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200";
+
+                if (isSelesai)
+                  badgeColor = "bg-slate-100 text-slate-500 border-slate-200";
+                return `<span class="px-2 py-1 text-[10px] md:text-xs font-black uppercase tracking-wider rounded border ${badgeColor} mr-1 mb-1 inline-block">${cat}</span>`;
+              })
+              .join("");
+
+            // Tentukan warna border card berdasarkan kategori PERTAMA yang dipilih
+            let cardAccent = "border-l-slate-400";
+            if (!isSelesai && categoriesArray.length > 0) {
+              const firstCat = categoriesArray[0];
+              if (firstCat === "Riset") cardAccent = "border-l-blue-500";
+              else if (firstCat === "Litigasi") cardAccent = "border-l-red-500";
+              else if (firstCat === "Korporate")
+                cardAccent = "border-l-amber-500";
+              else if (firstCat === "Rumah Tangga")
+                cardAccent = "border-l-teal-500";
+              else if (firstCat === "Markom")
+                cardAccent = "border-l-fuchsia-500";
+            }
+
+            let cardOutline = "border-slate-200";
+            let deadlineColor = "text-slate-500";
+            let warningBadge = "";
+
+            // FITUR BARU: Pengecekan Deadline (Hanya untuk tugas yang belum selesai)
+            if (!isSelesai) {
+              const now = new Date();
+              const dDate = new Date(tugas.deadline);
+              const hoursLeft = (dDate - now) / (1000 * 60 * 60);
+
+              if (hoursLeft < 0) {
+                // Jika sudah lewat
+                deadlineColor = "text-red-600 font-bold";
+                warningBadge = `<span class="ml-1.5 px-1.5 py-0.5 bg-red-100 text-red-700 border border-red-200 rounded text-[10px] font-black animate-pulse tracking-wider">TERLEWAT</span>`;
+                cardOutline = "border-red-200 bg-red-50/20"; // Beri sedikit rona merah pada kartu
+              } else if (hoursLeft <= 24) {
+                // Jika kurang dari atau sama dengan 24 jam
+                deadlineColor = "text-amber-600 font-bold";
+                warningBadge = `<span class="ml-1.5 px-1.5 py-0.5 bg-amber-100 text-amber-700 border border-amber-200 rounded text-[10px] font-black animate-pulse tracking-wider flex items-center gap-0.5"><i data-lucide="alert-circle" class="w-3 h-3"></i> < 24 JAM</span>`;
+                cardOutline = "border-amber-200 bg-amber-50/20"; // Beri rona kuning pada kartu
+              }
+            } else {
+              // Jika sudah selesai
+              cardAccent = "border-l-slate-300";
+              badgeColor = "bg-slate-100 text-slate-500 border-slate-200";
+              cardOutline = "border-slate-200";
+            }
+
+            const cardStyle = isSelesai
+              ? `opacity-60 bg-slate-50 shadow-none ${cardOutline}`
+              : `bg-white shadow-sm hover:shadow-md hover:-translate-y-0.5 ${cardOutline}`;
+
+            const deadlineStr = new Date(tugas.deadline).toLocaleString(
+              "id-ID",
+              {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              }
+            );
+
+            // PERBAIKAN: Tangani List PIC (Multi-user)
+            const picList =
+              tugas.pics && Array.isArray(tugas.pics)
+                ? tugas.pics
+                : [{ nama: tugas.picNama || "Unknown", wa: tugas.picWa || "" }];
+            const namesStr = picList.map((p) => p.nama).join(", ");
+
+            let avatarsHtml = `<div class="flex -space-x-2 mr-2">`;
+            picList.slice(0, 3).forEach((p) => {
+              avatarsHtml += `<div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs uppercase shadow-sm border-2 border-white relative z-10" title="${
+                p.nama
+              }">${p.nama.substring(0, 2)}</div>`;
+            });
+            if (picList.length > 3) {
+              avatarsHtml += `<div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-[10px] shadow-sm border-2 border-white relative z-0">+${
+                picList.length - 3
+              }</div>`;
+            }
+            avatarsHtml += `</div>`;
+
+            // FITUR BARU: Badge penanda jika ini adalah tugas Grup
+            const groupBadge =
+              picList.length > 1
+                ? `<span class="ml-1.5 px-1.5 py-0.5 bg-indigo-50 text-indigo-600 border border-indigo-200 rounded text-[8px] font-black tracking-wider uppercase hidden sm:inline-block">Grup</span>`
+                : "";
+
+            return `
+            <div class="p-4 md:p-5 rounded-xl border border-l-[4px] ${cardAccent} transition-all flex flex-col ${cardStyle}">
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex-1">${badgesHtml}</div>
+                <div class="flex items-center gap-1 shrink-0 ml-2">
+                  ${
+                    !isSelesai
+                      ? `<button onclick="window.selesaikanPenugasan('${tugas.id}')" class="p-1.5 text-emerald-500 hover:bg-emerald-50 rounded transition" title="Tandai Selesai"><i data-lucide="check-circle-2" class="w-4 h-4 md:w-5 md:h-5"></i></button>`
+                      : `<span class="text-[10px] md:text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">SELESAI</span>`
+                  }
+                  <button onclick="window.openModalForEditPenugasan('${
+                    tugas.id
+                  }')" class="p-1.5 text-slate-300 hover:text-blue-500 hover:bg-blue-50 rounded transition" title="Edit"><i data-lucide="edit-3" class="w-4 h-4 md:w-5 md:h-5"></i></button>
+                  <button onclick="window.deletePenugasan('${
+                    tugas.id
+                  }')" class="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded transition" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4 md:w-5 md:h-5"></i></button>
+                </div>
+              </div>
+              <h4 class="text-base md:text-lg font-bold text-slate-800 leading-snug mb-2 line-clamp-2 ${
+                isSelesai ? "line-through text-slate-500" : ""
+              }">${tugas.judul}</h4>
+              
+              <!-- PERBAIKAN: Tinggi maksimal diturunkan menjadi 80px agar kartu lebih ringkas -->
+              <div class="text-xs md:text-sm text-slate-600 mb-4 flex-1 leading-relaxed max-h-[80px] overflow-y-auto custom-scrollbar pr-2 whitespace-pre-wrap">${
+                tugas.deskripsi
+              }</div>
+              
+              <div class="pt-3 border-t border-slate-100 mt-auto">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    ${avatarsHtml}
+                    <span class="text-xs md:text-sm font-bold text-slate-700 truncate max-w-[100px] sm:max-w-[130px]" title="${namesStr}">${namesStr}</span>
+                    ${groupBadge}
+                  </div>
+                  <span class="text-[10px] md:text-xs font-bold ${deadlineColor} flex items-center shrink-0"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 mr-1"></i> ${deadlineStr} ${warningBadge}</span>
+                </div>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function sendWaPenugasan(
+        wa,
+        name,
+        title,
+        category,
+        deadline,
+        desc
+      ) {
+        const token = "R6rY33ehVbRpqJMtZrDi";
+        let cleanWa = wa.replace(/[^0-9]/g, "");
+        if (cleanWa.startsWith("0")) cleanWa = "62" + cleanWa.substring(1);
+        if (!cleanWa) return;
+
+        const deadlineStr =
+          new Date(deadline).toLocaleString("id-ID", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          }) + " WIB";
+
+        const message = `*PENUGASAN TIM - SUI IURIS LAW OFFICE*\n\nHalo *${name}*,\nAnda mendapatkan instruksi penugasan baru dari Partner / Managing Partner.\n\n📌 *Kategori:* ${category}\n📋 *Perkara / Tugas:* ${title}\n⏳ *Deadline:* ${deadlineStr}\n\n*Arahan / Deskripsi:*\n${desc}\n\nMohon untuk segera ditindaklanjuti. Cek Portal SILO untuk memantau update lebih lanjut.\n\n_Pesan ini dikirim otomatis oleh Sistem Integrasi SILO_`;
+
+        const formData = new FormData();
+        formData.append("target", cleanWa);
+        formData.append("message", message);
+        formData.append("countryCode", "62");
+
+        try {
+          await fetch("https://api.fonnte.com/send", {
+            method: "POST",
+            headers: { Authorization: token },
+            body: formData,
+          });
+          console.log("Notifikasi penugasan terkirim ke " + cleanWa);
+        } catch (err) {
+          console.error("Gagal mengirim notif penugasan:", err);
+        }
+      }
+
+      async function handleAddPenugasan(e) {
+        e.preventDefault();
+        if (!currentUser) return alert("Belum terhubung ke database.");
+
+        // Ambil Kategori Tercentang
+        const selectedCats = Array.from(
+          document.querySelectorAll(".k-cb:checked")
+        )
+          .map((cb) => cb.value)
+          .join(", ");
+        if (!selectedCats) return alert("Pilih minimal 1 Kategori Penugasan!");
+
+        // Kumpulkan Daftar PIC
+        let picsToSave = [...window.tugasPICs];
+        const draftNama = document.getElementById("tugas-pic").value.trim();
+        const draftWa = document.getElementById("tugas-wa").value.trim();
+
+        // Jika user mengetik nama tapi belum klik tombol "Tambah", kita otomatiskan masuk ke daftar
+        if (draftNama) {
+          picsToSave.push({ nama: draftNama, wa: draftWa });
+        }
+        if (picsToSave.length === 0)
+          return alert(
+            "Mohon pilih atau masukkan minimal 1 Penanggung Jawab (PIC) tugas!"
+          );
+
+        const submitBtn = document.getElementById("btn-submit-penugasan");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyebarkan Tugas...`;
+        if (window.lucide) lucide.createIcons();
+
+        const editId = document.getElementById("tugas-id").value;
+        const judul = document.getElementById("tugas-judul").value;
+        const deadline = document.getElementById("tugas-deadline").value;
+        const deskripsi = document.getElementById("tugas-desc").value;
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+
+        try {
+          if (editId) {
+            // Mode EDIT: Update tiket (Tetap 1 Tiket)
+            const dataUpdate = {
+              judul,
+              kategori: selectedCats,
+              deadline,
+              deskripsi,
+              pics: picsToSave, // Simpan Array
+              updatedAt: serverTimestamp(),
+            };
+            await updateDoc(
+              doc(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "penugasan_silo",
+                editId
+              ),
+              dataUpdate
+            );
+
+            // Opsional: Untuk keamanan, mode edit TIDAK mem-broadcast WA lagi agar tidak spam.
+          } else {
+            // Mode BARU: Buat 1 TIKET saja
+            const newData = {
+              judul,
+              kategori: selectedCats,
+              deadline,
+              deskripsi,
+              pics: picsToSave, // Simpan Array
+              status: "Aktif",
+              createdAt: serverTimestamp(),
+              createdBy: currentUser.uid,
+            };
+            await addDoc(
+              collection(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "penugasan_silo"
+              ),
+              newData
+            );
+
+            // Broadcast WA ke setiap PIC di dalam list
+            for (const pic of picsToSave) {
+              sendWaPenugasan(
+                pic.wa,
+                pic.nama,
+                judul,
+                selectedCats,
+                deadline,
+                deskripsi
+              );
+            }
+          }
+
+          document.getElementById("form-penugasan").reset();
+          window.tugasPICs = [];
+          window.closeModalPenugasan();
+        } catch (error) {
+          alert("Gagal menyebarkan penugasan: " + error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      window.deletePenugasan = async (id) => {
+        if (!confirm("Yakin ingin menghapus penugasan ini?")) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await deleteDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "penugasan_silo",
+              id
+            )
+          );
+        } catch (e) {
+          console.error("Gagal menghapus penugasan:", e);
+        }
+      };
+
+      window.selesaikanPenugasan = async (id) => {
+        if (!confirm("Tandai tugas ini sebagai Selesai?")) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await updateDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "penugasan_silo",
+              id
+            ),
+            {
+              status: "Selesai",
+              completedAt: serverTimestamp(),
+            }
+          );
+        } catch (e) {
+          console.error("Gagal update status penugasan:", e);
+        }
+      };
+
+      async function handleAddAgenda(e) {
+        e.preventDefault();
+        if (!currentUser)
+          return alert("Belum terhubung ke database. Periksa koneksi.");
+
+        const submitBtn = document.getElementById("btn-submit");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyimpan...`;
+        lucide.createIcons();
+
+        const editId = document.getElementById("input-id").value;
+        const agendaData = {
+          title: document.getElementById("input-title").value,
+          date: document.getElementById("input-date").value,
+          time: document.getElementById("input-time").value,
+          location: document.getElementById("input-location").value,
+          type: document.getElementById("input-type").value,
+          isImportant: document.getElementById("input-important").checked,
+        };
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+
+        try {
+          if (editId) {
+            // Mode Edit: Memperbarui dokumen yang sudah ada
+            await updateDoc(
+              doc(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "agenda_silo",
+                editId
+              ),
+              agendaData
+            );
+          } else {
+            // Mode Baru: Tambah dokumen
+            agendaData.createdAt = serverTimestamp();
+            agendaData.createdBy = currentUser.uid;
+            await addDoc(
+              collection(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "agenda_silo"
+              ),
+              agendaData
+            );
+          }
+
+          document.getElementById("form-agenda").reset();
+          document.getElementById("modal-add").classList.add("hidden");
+        } catch (error) {
+          alert("Gagal menyimpan agenda: " + error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      window.deleteAgenda = async (id) => {
+        if (!currentUser) return;
+        if (!confirm("Hapus agenda ini dari sistem?")) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await deleteDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "agenda_silo",
+              id
+            )
+          );
+        } catch (error) {
+          console.error("Error deleting:", error);
+        }
+      };
+
+      // --- Logika Simpan Data Kontak (Firebase) ---
+      async function handleAddKontak(e) {
+        e.preventDefault();
+        if (!currentUser) return alert("Belum terhubung ke database.");
+        const submitBtn = document.getElementById("btn-submit-kontak");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyimpan...`;
+        if (window.lucide) lucide.createIcons();
+
+        const editId = document.getElementById("kontak-id").value;
+
+        const data = {
+          nama: document.getElementById("kontak-nama").value,
+          inisial: document
+            .getElementById("kontak-inisial")
+            .value.toUpperCase(),
+          jabatan: document.getElementById("kontak-jabatan").value,
+          telp: document.getElementById("kontak-telp").value,
+          wa: document.getElementById("kontak-wa").value,
+          warna: document.getElementById("kontak-warna").value,
+        };
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          if (editId) {
+            data.updatedAt = serverTimestamp();
+            await updateDoc(
+              doc(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "kontak_silo",
+                editId
+              ),
+              data
+            );
+          } else {
+            data.createdAt = serverTimestamp();
+            data.createdBy = currentUser.uid;
+            await addDoc(
+              collection(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "kontak_silo"
+              ),
+              data
+            );
+          }
+          document.getElementById("form-kontak").reset();
+          window.closeModalKontak();
+        } catch (error) {
+          alert("Gagal menyimpan kontak: " + error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      window.deleteKontak = async (id) => {
+        if (!currentUser) return;
+        if (!confirm("Yakin ingin menghapus kontak ini secara permanen?"))
+          return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await deleteDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "kontak_silo",
+              id
+            )
+          );
+        } catch (e) {
+          console.error("Gagal menghapus kontak:", e);
+        }
+      };
+
+      // --- Logika Simpan Data Kalender Internal (Firebase) ---
+      async function handleAddKalender(e) {
+        e.preventDefault();
+        if (!currentUser) return alert("Belum terhubung ke database.");
+        const submitBtn = document.getElementById("btn-submit-kalender");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyimpan...`;
+        if (window.lucide) lucide.createIcons();
+
+        const data = {
+          judul: document.getElementById("kalender-judul").value,
+          tanggal: document.getElementById("kalender-tanggal").value,
+          waktu: document.getElementById("kalender-waktu").value,
+          lokasi: document.getElementById("kalender-lokasi").value,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser.uid,
+        };
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await addDoc(
+            collection(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "kalender_silo"
+            ),
+            data
+          );
+          document.getElementById("form-kalender").reset();
+          window.closeModalKalender();
+        } catch (error) {
+          alert("Gagal menyimpan jadwal kegiatan: " + error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      window.deleteKalender = async (id) => {
+        if (!currentUser) return;
+        if (!confirm("Yakin ingin menghapus jadwal acara internal ini?"))
+          return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await deleteDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "kalender_silo",
+              id
+            )
+          );
+        } catch (e) {
+          console.error("Gagal menghapus kegiatan:", e);
+        }
+      };
+
+      // --- Logika Simpan Data Pengumuman (Firebase) ---
+      async function handleAddBroadcast(e) {
+        e.preventDefault();
+        if (!currentUser) return alert("Belum terhubung ke database.");
+        const submitBtn = document.getElementById("btn-submit-broadcast");
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Menyiarkan...`;
+        if (window.lucide) lucide.createIcons();
+
+        const editId = document.getElementById("bc-id").value;
+        const isiHtml = document.getElementById("bc-isi").innerHTML;
+
+        if (!isiHtml.trim()) {
+          alert("Isi pengumuman tidak boleh kosong.");
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+          return;
+        }
+
+        const data = {
+          judul: document.getElementById("bc-judul").value,
+          isi: isiHtml,
+          kategori: document.getElementById("bc-kategori").value,
+          link: document.getElementById("bc-link").value,
+        };
+
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          if (editId) {
+            data.updatedAt = serverTimestamp();
+            await updateDoc(
+              doc(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "broadcast_silo",
+                editId
+              ),
+              data
+            );
+          } else {
+            data.createdAt = serverTimestamp();
+            data.createdBy = currentUser.uid;
+            await addDoc(
+              collection(
+                db,
+                "artifacts",
+                currentAppId,
+                "public",
+                "data",
+                "broadcast_silo"
+              ),
+              data
+            );
+          }
+          document.getElementById("form-broadcast").reset();
+          document.getElementById("bc-isi").innerHTML = "";
+          window.closeModalBroadcast();
+        } catch (error) {
+          alert("Gagal menyiarkan pengumuman: " + error.message);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      }
+
+      window.deleteBroadcast = async (id) => {
+        if (!currentUser) return;
+        if (!confirm("Yakin ingin mencabut pengumuman ini?")) return;
+        const currentAppId =
+          typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+        try {
+          await deleteDoc(
+            doc(
+              db,
+              "artifacts",
+              currentAppId,
+              "public",
+              "data",
+              "broadcast_silo",
+              id
+            )
+          );
+        } catch (e) {
+          console.error("Gagal mencabut pengumuman:", e);
+        }
+      };
+
+      // --- PENANGANAN LOGIN (AUTENTIKASI LOKAL) ---
+      const loginScreen = document.getElementById("login-screen");
+      const formLogin = document.getElementById("form-login");
+      const loginError = document.getElementById("login-error");
+
+      function checkAuth() {
+        const isAuth = sessionStorage.getItem("silo_auth") === "true";
+        if (isAuth) {
+          loginScreen.classList.add("opacity-0", "pointer-events-none");
+          setTimeout(() => loginScreen.classList.add("hidden"), 500);
+          document.body.style.overflow = "auto"; // Kembalikan scroll
+          init(); // Mulai jalankan aplikasi dan ambil data Firebase
+        } else {
+          loginScreen.classList.remove(
+            "hidden",
+            "opacity-0",
+            "pointer-events-none"
+          );
+          document.body.style.overflow = "hidden"; // Kunci scroll
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      if (formLogin) {
+        formLogin.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const email = document.getElementById("login-email").value;
+          const pass = document.getElementById("login-pass").value;
+
+          // Validasi Kredensial Hardcode
+          if (email === "admin@silolawyer.com" && pass === "admin123") {
+            sessionStorage.setItem("silo_auth", "true");
+            loginError.classList.add("hidden");
+            checkAuth(); // Lanjut ke portal
+          } else {
+            loginError.classList.remove("hidden");
+          }
+        });
+      }
+
+      window.handleLogout = () => {
+        if (confirm("Yakin ingin mengunci dan keluar dari portal?")) {
+          sessionStorage.removeItem("silo_auth");
+          location.reload();
+        }
+      };
+
+      // FITUR BARU: Toggle Tampilan Kata Sandi
+      window.togglePasswordVisibility = () => {
+        const passInput = document.getElementById("login-pass");
+        const eyeIcon = document.getElementById("eye-icon");
+
+        if (passInput.type === "password") {
+          passInput.type = "text";
+          eyeIcon.setAttribute("data-lucide", "eye-off");
+        } else {
+          passInput.type = "password";
+          eyeIcon.setAttribute("data-lucide", "eye");
+        }
+        if (window.lucide) lucide.createIcons();
+      };
+
+      // Inisialisasi Aplikasi diganti dengan pengecekan otentikasi
+      checkAuth();
+    </script>
+  </body>
+</html>
